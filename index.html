@@ -1,0 +1,2769 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab Vật Lý KHTN 8 - Khối lượng riêng & Áp suất</title>
+<style>
+:root {
+  --bg-dark: #05080f;
+  --bg-mid: #0a1424;
+  --bg-panel: #0f1e35;
+  --bg-card: #142943;
+  --cyan: #00d4ff;
+  --cyan-dark: #0097b2;
+  --orange: #ff6b35;
+  --orange-dark: #cc4400;
+  --red: #ff0844;
+  --red-dark: #b8032d;
+  --green: #00ff88;
+  --green-dark: #00b35f;
+  --gold: #ffb800;
+  --gold-dark: #cc8a00;
+  --silver: #b0bec5;
+  --steel: #37474f;
+  --text: #e8eaf6;
+  --text-dim: #78909c;
+  --border: rgba(0, 212, 255, 0.2);
+  --glow: 0 0 25px rgba(0, 212, 255, 0.4);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: 'Consolas', 'Courier New', 'Segoe UI', monospace;
+  background: var(--bg-dark);
+  color: var(--text);
+  line-height: 1.6;
+  min-height: 100vh;
+  overflow-x: hidden;
+  background-image:
+    linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+  background-size: 50px 50px;
+}
+
+/* ========== HEADER ========== */
+header {
+  background:
+    linear-gradient(180deg, var(--bg-mid) 0%, var(--bg-dark) 100%),
+    repeating-linear-gradient(45deg, rgba(255,107,53,0.05) 0, rgba(255,107,53,0.05) 10px, transparent 10px, transparent 20px);
+  padding: 50px 20px 40px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  border-bottom: 3px solid var(--cyan);
+  box-shadow: 0 10px 40px rgba(0, 212, 255, 0.15);
+}
+header::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 4px;
+  background: repeating-linear-gradient(90deg,
+    var(--orange) 0, var(--orange) 25px,
+    var(--bg-dark) 25px, var(--bg-dark) 50px);
+  animation: stripeMove 3s linear infinite;
+}
+@keyframes stripeMove {
+  0% { background-position: 0 0; }
+  100% { background-position: 50px 0; }
+}
+.scan-line {
+  position: absolute;
+  left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+  animation: scanDown 4s linear infinite;
+  box-shadow: 0 0 15px var(--cyan);
+  z-index: 5;
+}
+@keyframes scanDown {
+  0% { top: 0; opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { top: 100%; opacity: 0; }
+}
+.corner-deco {
+  position: absolute;
+  width: 60px;
+  height: 60px;
+  border: 3px solid var(--cyan);
+  z-index: 3;
+}
+.corner-deco.tl { top: 15px; left: 15px; border-right: none; border-bottom: none; }
+.corner-deco.tr { top: 15px; right: 15px; border-left: none; border-bottom: none; }
+.corner-deco.bl { bottom: 15px; left: 15px; border-right: none; border-top: none; }
+.corner-deco.br { bottom: 15px; right: 15px; border-left: none; border-top: none; }
+
+.hero-icon {
+  font-size: 68px;
+  display: inline-block;
+  margin-bottom: 10px;
+  filter: drop-shadow(0 0 20px var(--cyan));
+  animation: iconPulse 2s ease-in-out infinite;
+}
+@keyframes iconPulse {
+  0%, 100% { transform: scale(1); filter: drop-shadow(0 0 20px var(--cyan)); }
+  50% { transform: scale(1.08); filter: drop-shadow(0 0 35px var(--cyan)); }
+}
+.header-inner {
+  position: relative;
+  z-index: 10;
+  max-width: 950px;
+  margin: 0 auto;
+}
+.school-line {
+  font-size: 12px;
+  letter-spacing: 4px;
+  color: var(--cyan);
+  font-weight: 700;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+  text-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
+}
+header h1 {
+  font-size: clamp(24px, 5vw, 40px);
+  font-weight: 900;
+  margin-bottom: 10px;
+  letter-spacing: 2px;
+  background: linear-gradient(90deg, var(--cyan), var(--gold), var(--cyan));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: gradientShine 4s linear infinite;
+  background-size: 200% auto;
+}
+@keyframes gradientShine {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+.header-sub {
+  font-size: clamp(12px, 2vw, 15px);
+  color: var(--text-dim);
+  margin-bottom: 18px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.teacher-plate {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: linear-gradient(135deg, rgba(0,212,255,0.15), rgba(255,184,0,0.1));
+  padding: 10px 24px;
+  border: 2px solid var(--cyan);
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  box-shadow: var(--glow);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+/* ========== STATS ========== */
+.stats-row {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  flex-wrap: wrap;
+  padding: 18px 20px;
+  background: var(--bg-mid);
+  border-bottom: 1px solid var(--border);
+}
+.stat-box {
+  text-align: center;
+  padding: 8px 22px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--cyan);
+  min-width: 110px;
+}
+.stat-box .num {
+  font-size: 22px;
+  font-weight: 900;
+  color: var(--cyan);
+  font-family: 'Consolas', monospace;
+  line-height: 1.2;
+  text-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
+}
+.stat-box .lbl {
+  font-size: 10px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-top: 2px;
+}
+
+/* ========== NAV ========== */
+.nav-bar {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  background: var(--bg-dark);
+  padding: 14px 20px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  flex-wrap: wrap;
+  border-bottom: 2px solid var(--cyan-dark);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+}
+.nav-btn {
+  padding: 10px 16px;
+  background: var(--bg-panel);
+  border: 2px solid transparent;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  position: relative;
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+}
+.nav-btn:hover {
+  background: var(--bg-card);
+  border-color: var(--cyan);
+  color: var(--cyan);
+}
+.nav-btn.active {
+  background: linear-gradient(135deg, var(--cyan-dark), var(--cyan));
+  color: var(--bg-dark);
+  border-color: var(--cyan);
+  box-shadow: 0 0 20px rgba(0, 212, 255, 0.6);
+}
+
+/* ========== MAIN ========== */
+.main-lab {
+  max-width: 1300px;
+  margin: 0 auto;
+  padding: 35px 20px;
+}
+.lab-panel {
+  display: none;
+  animation: panelIn 0.4s ease;
+}
+.lab-panel.active { display: block; }
+@keyframes panelIn {
+  from { opacity: 0; transform: translateY(15px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ========== DASHBOARD ========== */
+.dash-hero {
+  text-align: center;
+  padding: 20px 20px 35px;
+}
+.dash-hero h2 {
+  font-size: 28px;
+  margin-bottom: 10px;
+  color: var(--cyan);
+  letter-spacing: 2px;
+  text-shadow: 0 0 20px rgba(0, 212, 255, 0.5);
+  text-transform: uppercase;
+}
+.dash-hero p {
+  color: var(--text-dim);
+  font-size: 13px;
+  max-width: 700px;
+  margin: 0 auto;
+  letter-spacing: 0.5px;
+}
+.dash-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 18px;
+  margin-top: 30px;
+}
+.dash-card {
+  background: linear-gradient(135deg, var(--bg-panel), var(--bg-card));
+  padding: 26px 22px;
+  cursor: pointer;
+  transition: all 0.3s;
+  border: 2px solid var(--border);
+  position: relative;
+  overflow: hidden;
+  clip-path: polygon(15px 0, 100% 0, 100% calc(100% - 15px), calc(100% - 15px) 100%, 0 100%, 0 15px);
+}
+.dash-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 60px; height: 60px;
+  background: linear-gradient(135deg, var(--cyan), transparent);
+  opacity: 0.15;
+}
+.dash-card::after {
+  content: '';
+  position: absolute;
+  bottom: 0; right: 0;
+  width: 60px; height: 60px;
+  background: linear-gradient(315deg, var(--cyan), transparent);
+  opacity: 0.15;
+}
+.dash-card:hover {
+  border-color: var(--cyan);
+  transform: translateY(-5px);
+  box-shadow: 0 15px 40px rgba(0, 212, 255, 0.3);
+}
+.dash-card .dash-icon {
+  font-size: 48px;
+  margin-bottom: 14px;
+  display: block;
+  filter: drop-shadow(0 0 15px var(--cyan));
+}
+.dash-card h3 {
+  font-size: 16px;
+  color: var(--cyan);
+  margin-bottom: 8px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.dash-card p {
+  color: var(--text-dim);
+  font-size: 12px;
+  margin-bottom: 12px;
+  line-height: 1.5;
+}
+.dash-card .enter-tag {
+  display: inline-block;
+  padding: 6px 14px;
+  background: rgba(0, 212, 255, 0.15);
+  color: var(--cyan);
+  border: 1px solid var(--cyan);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+/* ========== LAB TOOLBAR ========== */
+.lab-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 22px;
+  padding: 14px 20px;
+  background: linear-gradient(135deg, var(--bg-panel), var(--bg-card));
+  border-left: 5px solid var(--cyan);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%);
+}
+.back-btn {
+  padding: 8px 16px;
+  background: var(--bg-dark);
+  color: var(--cyan);
+  border: 1px solid var(--cyan);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  transition: all 0.2s;
+}
+.back-btn:hover {
+  background: var(--cyan);
+  color: var(--bg-dark);
+}
+.lab-toolbar h2 {
+  flex: 1;
+  font-size: 20px;
+  color: var(--text);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.lab-tag {
+  padding: 5px 14px;
+  background: rgba(255, 107, 53, 0.15);
+  color: var(--orange);
+  border: 1px solid var(--orange);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+/* ========== WORKSPACE ========== */
+.lab-workspace {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 20px;
+  margin-bottom: 22px;
+}
+@media(max-width: 950px) { .lab-workspace { grid-template-columns: 1fr; } }
+
+.canvas-panel {
+  background: var(--bg-dark);
+  padding: 15px;
+  border: 2px solid var(--border);
+  position: relative;
+  overflow: hidden;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%);
+}
+.canvas-panel::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+  animation: scanH 3s linear infinite;
+}
+@keyframes scanH {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+.canvas-panel canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  background: #020509;
+}
+
+.control-panel {
+  background: linear-gradient(135deg, var(--bg-panel), var(--bg-card));
+  padding: 22px;
+  border: 2px solid var(--border);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%);
+}
+.ctrl-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--cyan);
+  margin-bottom: 18px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--cyan-dark);
+}
+
+/* ========== SLIDERS ========== */
+.slider-row {
+  margin-bottom: 16px;
+}
+.slider-row label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 6px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+.slider-row label span:last-child {
+  color: var(--cyan);
+  font-family: 'Consolas', monospace;
+  background: rgba(0, 212, 255, 0.1);
+  padding: 2px 10px;
+  border: 1px solid var(--cyan);
+  font-size: 12px;
+  min-width: 70px;
+  text-align: center;
+}
+input[type=range] {
+  width: 100%;
+  height: 6px;
+  background: var(--bg-dark);
+  outline: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  border: 1px solid var(--border);
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 20px;
+  height: 20px;
+  background: var(--cyan);
+  cursor: pointer;
+  box-shadow: 0 0 15px var(--cyan);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  transition: transform 0.2s;
+}
+input[type=range]::-webkit-slider-thumb:hover {
+  transform: scale(1.2);
+}
+
+/* ========== BUTTONS ========== */
+.btn-action {
+  width: 100%;
+  padding: 12px 18px;
+  border: 2px solid;
+  background: transparent;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.btn-cyan {
+  color: var(--cyan);
+  border-color: var(--cyan);
+}
+.btn-cyan:hover {
+  background: var(--cyan);
+  color: var(--bg-dark);
+  box-shadow: 0 0 20px var(--cyan);
+}
+.btn-orange {
+  color: var(--orange);
+  border-color: var(--orange);
+}
+.btn-orange:hover {
+  background: var(--orange);
+  color: var(--bg-dark);
+  box-shadow: 0 0 20px var(--orange);
+}
+.btn-red {
+  color: var(--red);
+  border-color: var(--red);
+}
+.btn-red:hover {
+  background: var(--red);
+  color: white;
+  box-shadow: 0 0 20px var(--red);
+}
+.btn-green {
+  color: var(--green);
+  border-color: var(--green);
+}
+.btn-green:hover {
+  background: var(--green);
+  color: var(--bg-dark);
+  box-shadow: 0 0 20px var(--green);
+}
+.btn-gold {
+  color: var(--gold);
+  border-color: var(--gold);
+}
+.btn-gold:hover {
+  background: var(--gold);
+  color: var(--bg-dark);
+  box-shadow: 0 0 20px var(--gold);
+}
+.btn-gray {
+  color: var(--text-dim);
+  border-color: var(--text-dim);
+}
+.btn-gray:hover {
+  background: var(--text-dim);
+  color: var(--bg-dark);
+}
+
+/* ========== INFO PANEL ========== */
+.info-hud {
+  background: var(--bg-dark);
+  border: 1px solid var(--border);
+  padding: 14px;
+  margin-top: 14px;
+  position: relative;
+}
+.info-hud::before {
+  content: 'DATA';
+  position: absolute;
+  top: -9px;
+  left: 12px;
+  background: var(--bg-dark);
+  padding: 0 8px;
+  color: var(--cyan);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+.hud-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  font-size: 12px;
+  border-bottom: 1px dashed rgba(0, 212, 255, 0.1);
+  letter-spacing: 0.5px;
+}
+.hud-row:last-child { border-bottom: none; }
+.hud-row .hud-label { color: var(--text-dim); text-transform: uppercase; }
+.hud-row .hud-value {
+  color: var(--cyan);
+  font-family: 'Consolas', monospace;
+  font-weight: 800;
+}
+
+/* ========== STATUS BANNER ========== */
+.status-banner {
+  padding: 12px 16px;
+  margin-top: 12px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  border-left: 4px solid;
+  line-height: 1.6;
+  background: var(--bg-dark);
+}
+.status-banner.info { border-color: var(--cyan); color: var(--cyan); }
+.status-banner.warn { border-color: var(--orange); color: var(--orange); background: rgba(255,107,53,0.05); }
+.status-banner.danger { border-color: var(--red); color: var(--red); background: rgba(255,8,68,0.05); }
+.status-banner.success { border-color: var(--green); color: var(--green); background: rgba(0,255,136,0.05); }
+
+/* ========== THEORY ========== */
+.theory-block {
+  background: linear-gradient(135deg, var(--bg-panel), var(--bg-card));
+  padding: 24px;
+  border: 2px solid var(--border);
+  border-left: 5px solid var(--gold);
+  margin-top: 22px;
+}
+.theory-block h3 {
+  font-size: 17px;
+  color: var(--gold);
+  margin-bottom: 14px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.theory-block p {
+  font-size: 13.5px;
+  margin-bottom: 10px;
+  color: var(--text);
+  line-height: 1.7;
+}
+.theory-block ul {
+  padding-left: 22px;
+  margin: 10px 0;
+}
+.theory-block li {
+  font-size: 13px;
+  margin-bottom: 6px;
+  color: var(--text);
+  line-height: 1.6;
+}
+.formula-hud {
+  background: var(--bg-dark);
+  border: 2px dashed var(--cyan);
+  padding: 14px 20px;
+  margin: 12px 0;
+  text-align: center;
+  font-family: 'Consolas', monospace;
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--cyan);
+  letter-spacing: 2px;
+  text-shadow: 0 0 15px rgba(0, 212, 255, 0.5);
+  position: relative;
+}
+.formula-hud::before {
+  content: 'FORMULA';
+  position: absolute;
+  top: -10px;
+  left: 15px;
+  background: var(--bg-dark);
+  padding: 0 8px;
+  color: var(--orange);
+  font-size: 9px;
+  letter-spacing: 2px;
+}
+
+/* ========== QUIZ ========== */
+.quiz-header {
+  text-align: center;
+  margin-bottom: 25px;
+}
+.quiz-header h2 {
+  font-size: 28px;
+  color: var(--cyan);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  text-shadow: 0 0 20px rgba(0, 212, 255, 0.5);
+}
+.quiz-stats {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  flex-wrap: wrap;
+  background: var(--bg-panel);
+  padding: 20px;
+  border: 2px solid var(--border);
+  margin-bottom: 22px;
+  clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+}
+.q-stat { text-align: center; }
+.q-stat .q-num {
+  font-size: 32px;
+  font-weight: 900;
+  color: var(--cyan);
+  font-family: 'Consolas', monospace;
+  line-height: 1;
+  text-shadow: 0 0 15px rgba(0, 212, 255, 0.5);
+}
+.q-stat .q-lbl {
+  font-size: 10px;
+  color: var(--text-dim);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-top: 5px;
+}
+
+.quiz-list { max-width: 900px; margin: 0 auto; }
+.q-card {
+  background: linear-gradient(135deg, var(--bg-panel), var(--bg-card));
+  padding: 22px;
+  margin-bottom: 16px;
+  border: 2px solid var(--border);
+  border-left: 4px solid var(--cyan);
+  transition: all 0.3s;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%);
+}
+.q-card.correct { border-left-color: var(--green); }
+.q-card.wrong { border-left-color: var(--red); }
+.q-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.q-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  background: var(--cyan);
+  color: var(--bg-dark);
+  font-weight: 900;
+  font-size: 15px;
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+.q-text {
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 14px;
+  line-height: 1.7;
+  color: var(--text);
+}
+.q-opts { display: flex; flex-direction: column; gap: 8px; }
+.q-opt {
+  padding: 12px 16px;
+  background: var(--bg-dark);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: all 0.2s;
+  font-size: 13px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: var(--text);
+}
+.q-opt:hover {
+  border-color: var(--cyan);
+  background: rgba(0, 212, 255, 0.05);
+  transform: translateX(5px);
+}
+.q-opt.correct {
+  background: rgba(0, 255, 136, 0.1);
+  border-color: var(--green);
+  color: var(--green);
+  font-weight: 700;
+}
+.q-opt.wrong {
+  background: rgba(255, 8, 68, 0.1);
+  border-color: var(--red);
+  color: var(--red);
+}
+.q-opt.disabled { pointer-events: none; opacity: 0.9; }
+.q-letter {
+  font-weight: 900;
+  color: var(--cyan);
+  flex-shrink: 0;
+}
+.q-opt.correct .q-letter { color: var(--green); }
+.q-opt.wrong .q-letter { color: var(--red); }
+.q-explain {
+  margin-top: 12px;
+  padding: 12px 16px;
+  background: rgba(255, 184, 0, 0.05);
+  border-left: 3px solid var(--gold);
+  font-size: 12.5px;
+  display: none;
+  color: var(--text);
+  line-height: 1.6;
+}
+.q-explain.show { display: block; animation: panelIn 0.3s; }
+.q-explain b { color: var(--gold); }
+
+/* ========== ESSAY ========== */
+.essay-list { max-width: 900px; margin: 0 auto; }
+.essay-card {
+  background: linear-gradient(135deg, var(--bg-panel), var(--bg-card));
+  padding: 22px;
+  margin-bottom: 16px;
+  border-left: 4px solid var(--gold);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--gold);
+}
+.essay-btn {
+  padding: 10px 20px;
+  background: transparent;
+  border: 2px solid var(--gold);
+  color: var(--gold);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-top: 12px;
+  transition: all 0.2s;
+}
+.essay-btn:hover {
+  background: var(--gold);
+  color: var(--bg-dark);
+  box-shadow: 0 0 20px var(--gold);
+}
+.essay-answer {
+  margin-top: 14px;
+  padding: 16px;
+  background: rgba(0, 255, 136, 0.05);
+  border-left: 4px solid var(--green);
+  font-size: 13.5px;
+  display: none;
+  line-height: 1.7;
+}
+.essay-answer.show { display: block; animation: panelIn 0.3s; }
+.essay-answer .ans-label {
+  color: var(--green);
+  font-weight: 800;
+  margin-bottom: 8px;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+.essay-answer p { margin-bottom: 8px; }
+.essay-answer .fml {
+  background: var(--bg-dark);
+  padding: 8px 14px;
+  border-left: 3px solid var(--cyan);
+  font-family: 'Consolas', monospace;
+  font-size: 13px;
+  margin: 8px 0;
+  color: var(--cyan);
+}
+
+/* ========== REPORT ========== */
+.report-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 15px;
+  margin-bottom: 25px;
+}
+.report-card {
+  background: linear-gradient(135deg, var(--bg-panel), var(--bg-card));
+  padding: 22px;
+  text-align: center;
+  border: 2px solid var(--border);
+  border-top: 4px solid var(--cyan);
+}
+.report-card .rc-num {
+  font-size: 40px;
+  font-weight: 900;
+  color: var(--cyan);
+  font-family: 'Consolas', monospace;
+  text-shadow: 0 0 20px rgba(0, 212, 255, 0.5);
+  line-height: 1;
+}
+.report-card .rc-lbl {
+  font-size: 11px;
+  color: var(--text-dim);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-top: 8px;
+}
+.progress-list {
+  background: var(--bg-panel);
+  padding: 22px;
+  border: 2px solid var(--border);
+}
+.progress-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px dashed var(--border);
+  font-size: 13px;
+}
+.progress-item:last-child { border-bottom: none; }
+.pi-dot {
+  width: 14px;
+  height: 14px;
+  background: var(--bg-dark);
+  border: 2px solid var(--text-dim);
+  flex-shrink: 0;
+}
+.pi-dot.done {
+  background: var(--green);
+  border-color: var(--green);
+  box-shadow: 0 0 12px var(--green);
+}
+.pi-name { flex: 1; color: var(--text); }
+.pi-status {
+  font-size: 11px;
+  color: var(--text-dim);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.pi-status.done { color: var(--green); }
+
+/* ========== FOOTER ========== */
+footer {
+  text-align: center;
+  padding: 35px 20px;
+  background: var(--bg-mid);
+  color: var(--text-dim);
+  font-size: 12px;
+  margin-top: 40px;
+  border-top: 2px solid var(--cyan-dark);
+  letter-spacing: 0.5px;
+}
+footer .f-teacher {
+  color: var(--cyan);
+  font-weight: 800;
+  font-size: 13px;
+  margin-top: 8px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+footer .f-hazard {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 4px 16px;
+  background: repeating-linear-gradient(45deg, var(--orange) 0, var(--orange) 8px, var(--bg-dark) 8px, var(--bg-dark) 16px);
+  height: 18px;
+}
+
+@media(max-width: 600px) {
+  header { padding: 35px 12px 28px; }
+  .hero-icon { font-size: 50px; }
+  .main-lab { padding: 20px 12px; }
+  .nav-btn { padding: 8px 12px; font-size: 10.5px; }
+  .lab-toolbar h2 { font-size: 15px; }
+  .control-panel { padding: 16px; }
+  .q-card { padding: 16px; }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="scan-line"></div>
+  <div class="corner-deco tl"></div>
+  <div class="corner-deco tr"></div>
+  <div class="corner-deco bl"></div>
+  <div class="corner-deco br"></div>
+  <div class="header-inner">
+    <div class="hero-icon">⚙️</div>
+    <div class="school-line">TRƯỜNG THCS TÂN AN HỘI</div>
+    <h1>LAB VẬT LÝ — KHTN 8</h1>
+    <p class="header-sub">Chương III: Khối lượng riêng & Áp suất</p>
+    <div class="teacher-plate">
+      <span>👨‍🏫</span>
+      <span>GV: TRẦN PHƯƠNG ĐÔNG</span>
+    </div>
+  </div>
+</header>
+
+<!-- STATS -->
+<div class="stats-row">
+  <div class="stat-box"><div class="num">6</div><div class="lbl">Thí nghiệm</div></div>
+  <div class="stat-box"><div class="num">25</div><div class="lbl">Câu quiz</div></div>
+  <div class="stat-box"><div class="num">6</div><div class="lbl">Tự luận</div></div>
+  <div class="stat-box"><div class="num" id="progress-pct">0%</div><div class="lbl">Tiến độ</div></div>
+</div>
+
+<!-- NAV -->
+<nav class="nav-bar">
+  <button class="nav-btn active" data-target="dashboard" onclick="goTo('dashboard', this)">▣ HOME</button>
+  <button class="nav-btn" data-target="lab1" onclick="goTo('lab1', this)">① KLR</button>
+  <button class="nav-btn" data-target="lab2" onclick="goTo('lab2', this)">② ÁP RẮN</button>
+  <button class="nav-btn" data-target="lab3" onclick="goTo('lab3', this)">③ ÁP LỎNG</button>
+  <button class="nav-btn" data-target="lab4" onclick="goTo('lab4', this)">④ ARCHIMEDES</button>
+  <button class="nav-btn" data-target="lab5" onclick="goTo('lab5', this)">⑤ SỰ NỔI</button>
+  <button class="nav-btn" data-target="lab6" onclick="goTo('lab6', this)">⑥ KHÍ QUYỂN</button>
+  <button class="nav-btn" data-target="quiz" onclick="goTo('quiz', this)">▤ QUIZ</button>
+  <button class="nav-btn" data-target="essay" onclick="goTo('essay', this)">✎ TỰ LUẬN</button>
+  <button class="nav-btn" data-target="report" onclick="goTo('report', this)">▤ BÁO CÁO</button>
+</nav>
+
+<main class="main-lab">
+
+  <!-- DASHBOARD -->
+  <section class="lab-panel active" id="dashboard">
+    <div class="dash-hero">
+      <h2>Chọn Thí Nghiệm</h2>
+      <p>Hệ thống mô phỏng 6 thí nghiệm vật lý — Chương III: Khối lượng riêng và Áp suất (KHTN 8)</p>
+    </div>
+    <div class="dash-grid">
+      <div class="dash-card" onclick="goTo('lab1', document.querySelector('[data-target=lab1]'))">
+        <span class="dash-icon">⚖️</span>
+        <h3>1. Khối lượng riêng</h3>
+        <p>Đo khối lượng riêng D = m/V của các vật liệu khác nhau</p>
+        <span class="enter-tag">→ START</span>
+      </div>
+      <div class="dash-card" onclick="goTo('lab2', document.querySelector('[data-target=lab2]'))">
+        <span class="dash-icon">🔨</span>
+        <h3>2. Áp suất chất rắn</h3>
+        <p>So sánh áp suất khi cùng lực nhưng khác diện tích tiếp xúc</p>
+        <span class="enter-tag">→ START</span>
+      </div>
+      <div class="dash-card" onclick="goTo('lab3', document.querySelector('[data-target=lab3]'))">
+        <span class="dash-icon">💧</span>
+        <h3>3. Áp suất chất lỏng</h3>
+        <p>Quan sát tia nước phun ra từ các lỗ ở độ sâu khác nhau</p>
+        <span class="enter-tag">→ START</span>
+      </div>
+      <div class="dash-card" onclick="goTo('lab4', document.querySelector('[data-target=lab4]'))">
+        <span class="dash-icon">🌊</span>
+        <h3>4. Lực đẩy Archimedes</h3>
+        <p>Đo lực đẩy F<sub>A</sub> = d·V khi nhúng vật vào chất lỏng</p>
+        <span class="enter-tag">→ START</span>
+      </div>
+      <div class="dash-card" onclick="goTo('lab5', document.querySelector('[data-target=lab5]'))">
+        <span class="dash-icon">🎈</span>
+        <h3>5. Sự nổi</h3>
+        <p>Xác định điều kiện vật nổi, lơ lửng hay chìm</p>
+        <span class="enter-tag">→ START</span>
+      </div>
+      <div class="dash-card" onclick="goTo('lab6', document.querySelector('[data-target=lab6]'))">
+        <span class="dash-icon">🌡️</span>
+        <h3>6. Áp suất khí quyển</h3>
+        <p>Thí nghiệm Torricelli — đo áp suất khí quyển bằng cột thủy ngân</p>
+        <span class="enter-tag">→ START</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- LAB 1: KHỐI LƯỢNG RIÊNG -->
+  <section class="lab-panel" id="lab1">
+    <div class="lab-toolbar">
+      <button class="back-btn" onclick="goHome()">← HOME</button>
+      <h2>Lab 1: Đo khối lượng riêng</h2>
+      <span class="lab-tag">SN 01</span>
+    </div>
+    <div class="lab-workspace">
+      <div class="canvas-panel">
+        <canvas id="c1" width="720" height="480"></canvas>
+      </div>
+      <div class="control-panel">
+        <div class="ctrl-title">⚙ ĐIỀU KHIỂN</div>
+        <div class="slider-row">
+          <label>Vật liệu <span id="l1-mat-name">Nhôm</span></label>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:6px;">
+            <button class="btn-action btn-cyan" style="margin:0;padding:8px 4px;font-size:11px;" onclick="setMat(0)">Nhôm</button>
+            <button class="btn-action btn-cyan" style="margin:0;padding:8px 4px;font-size:11px;" onclick="setMat(1)">Sắt</button>
+            <button class="btn-action btn-cyan" style="margin:0;padding:8px 4px;font-size:11px;" onclick="setMat(2)">Đồng</button>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:6px;">
+            <button class="btn-action btn-cyan" style="margin:0;padding:8px 4px;font-size:11px;" onclick="setMat(3)">Gỗ</button>
+            <button class="btn-action btn-cyan" style="margin:0;padding:8px 4px;font-size:11px;" onclick="setMat(4)">Đá</button>
+            <button class="btn-action btn-cyan" style="margin:0;padding:8px 4px;font-size:11px;" onclick="setMat(5)">Nước đá</button>
+          </div>
+        </div>
+        <div class="slider-row">
+          <label>Thể tích V <span id="l1-v-val">200 cm³</span></label>
+          <input type="range" id="l1-v" min="50" max="500" step="10" value="200" oninput="updateLab1()">
+        </div>
+        <button class="btn-action btn-gold" onclick="autoMeasure1()">▶ ĐO TỰ ĐỘNG</button>
+        <button class="btn-action btn-gray" onclick="resetLab1()">↺ RESET</button>
+        <div class="info-hud">
+          <div class="hud-row"><span class="hud-label">Khối lượng m</span><span class="hud-value" id="l1-m">0 g</span></div>
+          <div class="hud-row"><span class="hud-label">Thể tích V</span><span class="hud-value" id="l1-v-out">200 cm³</span></div>
+          <div class="hud-row"><span class="hud-label">Khối lượng riêng D</span><span class="hud-value" id="l1-d">—</span></div>
+          <div class="hud-row"><span class="hud-label">Giá trị chuẩn</span><span class="hud-value" id="l1-d-standard">—</span></div>
+        </div>
+        <div class="status-banner info" id="l1-status">
+          ⚙ Chọn vật liệu và thể tích, sau đó nhấn "ĐO TỰ ĐỘNG" để cân khối lượng
+        </div>
+      </div>
+    </div>
+    <div class="theory-block">
+      <h3>📖 LÝ THUYẾT</h3>
+      <p><b>Khối lượng riêng</b> của một chất là khối lượng của một đơn vị thể tích chất đó.</p>
+      <div class="formula-hud">D = m / V</div>
+      <p><b>Trong đó:</b></p>
+      <ul>
+        <li><b>D</b>: khối lượng riêng (kg/m³ hoặc g/cm³)</li>
+        <li><b>m</b>: khối lượng (kg hoặc g)</li>
+        <li><b>V</b>: thể tích (m³ hoặc cm³)</li>
+      </ul>
+      <p><b>Quy đổi:</b> 1 g/cm³ = 1000 kg/m³</p>
+      <p><b>Cách đo:</b> Dùng cân điện tử đo khối lượng m, dùng bình chia độ đo thể tích V, rồi tính D = m/V.</p>
+    </div>
+  </section>
+
+  <!-- LAB 2: ÁP SUẤT CHẤT RẮN -->
+  <section class="lab-panel" id="lab2">
+    <div class="lab-toolbar">
+      <button class="back-btn" onclick="goHome()">← HOME</button>
+      <h2>Lab 2: Áp suất chất rắn</h2>
+      <span class="lab-tag">SN 02</span>
+    </div>
+    <div class="lab-workspace">
+      <div class="canvas-panel">
+        <canvas id="c2" width="720" height="480"></canvas>
+      </div>
+      <div class="control-panel">
+        <div class="ctrl-title">⚙ ĐIỀU KHIỂN</div>
+        <div class="slider-row">
+          <label>Áp lực F <span id="l2-f-val">200 N</span></label>
+          <input type="range" id="l2-f" min="50" max="1000" step="50" value="200" oninput="updateLab2()">
+        </div>
+        <div class="slider-row">
+          <label>Diện tích S <span id="l2-s-val">0.05 m²</span></label>
+          <input type="range" id="l2-s" min="1" max="20" step="1" value="5" oninput="updateLab2()">
+        </div>
+        <button class="btn-action btn-gold" onclick="dropLab2()">▶ THẢ VẬT</button>
+        <button class="btn-action btn-gray" onclick="resetLab2()">↺ RESET</button>
+        <div class="info-hud">
+          <div class="hud-row"><span class="hud-label">Áp lực F</span><span class="hud-value" id="l2-f-out">200 N</span></div>
+          <div class="hud-row"><span class="hud-label">Diện tích S</span><span class="hud-value" id="l2-s-out">0.05 m²</span></div>
+          <div class="hud-row"><span class="hud-label">Áp suất p</span><span class="hud-value" id="l2-p-out">4000 Pa</span></div>
+          <div class="hud-row"><span class="hud-label">Độ lún</span><span class="hud-value" id="l2-depth">—</span></div>
+        </div>
+        <div class="status-banner info" id="l2-status">
+          ⚙ Điều chỉnh F và S để thấy áp suất p = F/S thay đổi thế nào
+        </div>
+      </div>
+    </div>
+    <div class="theory-block">
+      <h3>📖 LÝ THUYẾT</h3>
+      <p><b>Áp suất</b> là độ lớn của áp lực trên một đơn vị diện tích bị ép.</p>
+      <div class="formula-hud">p = F / S</div>
+      <p><b>Trong đó:</b></p>
+      <ul>
+        <li><b>p</b>: áp suất (Pa = N/m²)</li>
+        <li><b>F</b>: áp lực (N)</li>
+        <li><b>S</b>: diện tích bị ép (m²)</li>
+      </ul>
+      <p><b>Nhận xét:</b> Cùng áp lực F, nếu S càng nhỏ thì p càng lớn — đó là lý do mũi đinh, lưỡi dao được làm mỏng, nhọn.</p>
+    </div>
+  </section>
+
+  <!-- LAB 3: ÁP SUẤT CHẤT LỎNG -->
+  <section class="lab-panel" id="lab3">
+    <div class="lab-toolbar">
+      <button class="back-btn" onclick="goHome()">← HOME</button>
+      <h2>Lab 3: Áp suất chất lỏng</h2>
+      <span class="lab-tag">SN 03</span>
+    </div>
+    <div class="lab-workspace">
+      <div class="canvas-panel">
+        <canvas id="c3" width="720" height="480"></canvas>
+      </div>
+      <div class="control-panel">
+        <div class="ctrl-title">⚙ ĐIỀU KHIỂN</div>
+        <div class="slider-row">
+          <label>Chất lỏng <span id="l3-liq-name">Nước</span></label>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:6px;">
+            <button class="btn-action btn-cyan" style="margin:0;padding:8px 4px;font-size:11px;" onclick="setLiq(0)">Dầu</button>
+            <button class="btn-action btn-cyan" style="margin:0;padding:8px 4px;font-size:11px;" onclick="setLiq(1)">Nước</button>
+            <button class="btn-action btn-cyan" style="margin:0;padding:8px 4px;font-size:11px;" onclick="setLiq(2)">Thủy ngân</button>
+          </div>
+        </div>
+        <div class="slider-row">
+          <label>Độ sâu h <span id="l3-h-val">50 cm</span></label>
+          <input type="range" id="l3-h" min="10" max="100" step="5" value="50" oninput="updateLab3()">
+        </div>
+        <button class="btn-action btn-gold" onclick="togglePour()">▶ BẬT/VẶN VÒI</button>
+        <button class="btn-action btn-gray" onclick="resetLab3()">↺ RESET</button>
+        <div class="info-hud">
+          <div class="hud-row"><span class="hud-label">Trọng lượng riêng d</span><span class="hud-value" id="l3-d">10000 N/m³</span></div>
+          <div class="hud-row"><span class="hud-label">Độ sâu h</span><span class="hud-value" id="l3-h-out">0.5 m</span></div>
+          <div class="hud-row"><span class="hud-label">Áp suất p = d.h</span><span class="hud-value" id="l3-p">5000 Pa</span></div>
+          <div class="hud-row"><span class="hud-label">Tốc độ tia</span><span class="hud-value" id="l3-speed">—</span></div>
+        </div>
+        <div class="status-banner info" id="l3-status">
+          ⚙ Điều chỉnh độ sâu và chất lỏng để thấy tia nước phun ra mạnh yếu khác nhau
+        </div>
+      </div>
+    </div>
+    <div class="theory-block">
+      <h3>📖 LÝ THUYẾT</h3>
+      <p><b>Áp suất chất lỏng</b> tại một điểm ở độ sâu h được tính bằng công thức:</p>
+      <div class="formula-hud">p = d · h</div>
+      <p><b>Trong đó:</b></p>
+      <ul>
+        <li><b>p</b>: áp suất (Pa)</li>
+        <li><b>d</b>: trọng lượng riêng của chất lỏng (N/m³)</li>
+        <li><b>h</b>: độ sâu (m)</li>
+      </ul>
+      <p><b>Trọng lượng riêng một số chất lỏng:</b></p>
+      <ul>
+        <li>Dầu: d ≈ 8000 N/m³</li>
+        <li>Nước: d = 10000 N/m³</li>
+        <li>Thủy ngân: d = 136000 N/m³</li>
+      </ul>
+      <p><b>Nhận xét:</b> Càng xuống sâu, áp suất chất lỏng càng tăng → đập thủy điện được xây cao, tàu ngầm phải có vỏ dày.</p>
+    </div>
+  </section>
+
+  <!-- LAB 4: ARCHIMEDES -->
+  <section class="lab-panel" id="lab4">
+    <div class="lab-toolbar">
+      <button class="back-btn" onclick="goHome()">← HOME</button>
+      <h2>Lab 4: Lực đẩy Archimedes</h2>
+      <span class="lab-tag">SN 04</span>
+    </div>
+    <div class="lab-workspace">
+      <div class="canvas-panel">
+        <canvas id="c4" width="720" height="480"></canvas>
+      </div>
+      <div class="control-panel">
+        <div class="ctrl-title">⚙ ĐIỀU KHIỂN</div>
+        <div class="slider-row">
+          <label>Thể tích vật V <span id="l4-v-val">100 cm³</span></label>
+          <input type="range" id="l4-v" min="20" max="500" step="10" value="100" oninput="updateLab4()">
+        </div>
+        <div class="slider-row">
+          <label>Chất lỏng <span id="l4-liq-name">Nước</span></label>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:6px;">
+            <button class="btn-action btn-cyan" style="margin:0;padding:8px 4px;font-size:11px;" onclick="setLiq4(0)">Dầu</button>
+            <button class="btn-action btn-cyan" style="margin:0;padding:8px 4px;font-size:11px;" onclick="setLiq4(1)">Nước</button>
+            <button class="btn-action btn-cyan" style="margin:0;padding:8px 4px;font-size:11px;" onclick="setLiq4(2)">Muối</button>
+          </div>
+        </div>
+        <button class="btn-action btn-orange" onclick="toggleDip()">▶ NHÚNG VẬT</button>
+        <button class="btn-action btn-gray" onclick="resetLab4()">↺ RESET</button>
+        <div class="info-hud">
+          <div class="hud-row"><span class="hud-label">Thể tích V</span><span class="hud-value" id="l4-v-out">0.0001 m³</span></div>
+          <div class="hud-row"><span class="hud-label">Trọng lượng riêng d</span><span class="hud-value" id="l4-d">10000 N/m³</span></div>
+          <div class="hud-row"><span class="hud-label">Lực đẩy F<sub>A</sub></span><span class="hud-value" id="l4-fa">1 N</span></div>
+          <div class="hud-row"><span class="hud-label">Lực kế chỉ</span><span class="hud-value" id="l4-fscale">—</span></div>
+        </div>
+        <div class="status-banner info" id="l4-status">
+          ⚙ Nhúng vật vào chất lỏng để đo lực đẩy Archimedes
+        </div>
+      </div>
+    </div>
+    <div class="theory-block">
+      <h3>📖 LÝ THUYẾT</h3>
+      <p><b>Lực đẩy Archimedes</b> là lực do chất lỏng tác dụng lên vật nhúng chìm trong nó, hướng thẳng đứng từ dưới lên.</p>
+      <div class="formula-hud">F<sub>A</sub> = d · V</div>
+      <p><b>Trong đó:</b></p>
+      <ul>
+        <li><b>F<sub>A</sub></b>: lực đẩy Archimedes (N)</li>
+        <li><b>d</b>: trọng lượng riêng của chất lỏng (N/m³)</li>
+        <li><b>V</b>: thể tích phần vật chìm trong chất lỏng (m³)</li>
+      </ul>
+      <p><b>Ứng dụng:</b> Sự nổi của tàu thủy, khinh khí cầu, phao, cá nổi.</p>
+    </div>
+  </section>
+
+  <!-- LAB 5: SỰ NỔI -->
+  <section class="lab-panel" id="lab5">
+    <div class="lab-toolbar">
+      <button class="back-btn" onclick="goHome()">← HOME</button>
+      <h2>Lab 5: Sự nổi</h2>
+      <span class="lab-tag">SN 05</span>
+    </div>
+    <div class="lab-workspace">
+      <div class="canvas-panel">
+        <canvas id="c5" width="720" height="480"></canvas>
+      </div>
+      <div class="control-panel">
+        <div class="ctrl-title">⚙ ĐIỀU KHIỂN</div>
+        <div class="slider-row">
+          <label>KL riêng vật D<sub>v</sub> <span id="l5-dv-val">600 kg/m³</span></label>
+          <input type="range" id="l5-dv" min="100" max="2000" step="50" value="600" oninput="updateLab5()">
+        </div>
+        <div class="slider-row">
+          <label>KL riêng lỏng D<sub>l</sub> <span id="l5-dl-val">1000 kg/m³</span></label>
+          <input type="range" id="l5-dl" min="500" max="2000" step="50" value="1000" oninput="updateLab5()">
+        </div>
+        <button class="btn-action btn-gray" onclick="resetLab5()">↺ RESET</button>
+        <div class="info-hud">
+          <div class="hud-row"><span class="hud-label">D vật</span><span class="hud-value" id="l5-dv-out">600 kg/m³</span></div>
+          <div class="hud-row"><span class="hud-label">D lỏng</span><span class="hud-value" id="l5-dl-out">1000 kg/m³</span></div>
+          <div class="hud-row"><span class="hud-label">Tỉ số D<sub>v</sub>/D<sub>l</sub></span><span class="hud-value" id="l5-ratio">0.60</span></div>
+          <div class="hud-row"><span class="hud-label">Trạng thái</span><span class="hud-value" id="l5-state">NỔI</span></div>
+          <div class="hud-row"><span class="hud-label">% thể tích chìm</span><span class="hud-value" id="l5-submerged">60%</span></div>
+        </div>
+        <div class="status-banner info" id="l5-status">
+          ⚙ Điều chỉnh khối lượng riêng để thấy vật nổi, lơ lửng hay chìm
+        </div>
+      </div>
+    </div>
+    <div class="theory-block">
+      <h3>📖 LÝ THUYẾT</h3>
+      <p><b>Điều kiện để vật nổi, chìm:</b></p>
+      <ul>
+        <li><b>D<sub>v</sub> &lt; D<sub>l</sub></b> → Vật <span style="color:var(--green); font-weight:700;">NỔI</span> (nổi lên mặt chất lỏng)</li>
+        <li><b>D<sub>v</sub> = D<sub>l</sub></b> → Vật <span style="color:var(--gold); font-weight:700;">LƠ LỬNG</span> (lơ lửng trong lòng chất lỏng)</li>
+        <li><b>D<sub>v</sub> &gt; D<sub>l</sub></b> → Vật <span style="color:var(--red); font-weight:700;">CHÌM</span> (chìm xuống đáy)</li>
+      </ul>
+      <p><b>Công thức liên hệ:</b></p>
+      <div class="formula-hud">D<sub>v</sub> / D<sub>l</sub> = V<sub>chìm</sub> / V<sub>vật</sub></div>
+      <p>Khi vật nổi trên mặt nước, tỉ lệ thể tích chìm bằng tỉ số khối lượng riêng.</p>
+    </div>
+  </section>
+
+  <!-- LAB 6: ÁP SUẤT KHÍ QUYỂN -->
+  <section class="lab-panel" id="lab6">
+    <div class="lab-toolbar">
+      <button class="back-btn" onclick="goHome()">← HOME</button>
+      <h2>Lab 6: Áp suất khí quyển (Torricelli)</h2>
+      <span class="lab-tag">SN 06</span>
+    </div>
+    <div class="lab-workspace">
+      <div class="canvas-panel">
+        <canvas id="c6" width="720" height="480"></canvas>
+      </div>
+      <div class="control-panel">
+        <div class="ctrl-title">⚙ ĐIỀU KHIỂN</div>
+        <div class="slider-row">
+          <label>Độ cao so với mực nước biển <span id="l6-alt-val">0 m</span></label>
+          <input type="range" id="l6-alt" min="0" max="3000" step="100" value="0" oninput="updateLab6()">
+        </div>
+        <button class="btn-action btn-gray" onclick="resetLab6()">↺ RESET</button>
+        <div class="info-hud">
+          <div class="hud-row"><span class="hud-label">Độ cao cột Hg</span><span class="hud-value" id="l6-h">760 mm</span></div>
+          <div class="hud-row"><span class="hud-label">Áp suất khí quyển</span><span class="hud-value" id="l6-p">101325 Pa</span></div>
+          <div class="hud-row"><span class="hud-label">Đổi ra mmHg</span><span class="hud-value" id="l6-mmhg">760 mmHg</span></div>
+          <div class="hud-row"><span class="hud-label">Đổi ra atm</span><span class="hud-value" id="l6-atm">1.000 atm</span></div>
+        </div>
+        <div class="status-banner info" id="l6-status">
+          ⚙ Càng lên cao, không khí càng loãng → áp suất khí quyển càng giảm
+        </div>
+      </div>
+    </div>
+    <div class="theory-block">
+      <h3>📖 LÝ THUYẾT</h3>
+      <p><b>Thí nghiệm Torricelli (1643):</b> Đổ đầy thủy ngân vào ống nghiệm dài 1m, bịt kín đầu, đảo ngược vào chậu thủy ngân rồi mở nắp. Cột thủy ngân tụt xuống và dừng lại ở độ cao <b>76 cm</b>.</p>
+      <p><b>Kết luận:</b> Áp suất khí quyển bằng áp suất của cột thủy ngân cao 76 cm.</p>
+      <div class="formula-hud">1 atm = 760 mmHg = 101 325 Pa</div>
+      <p><b>Ứng dụng:</b></p>
+      <ul>
+        <li>Ống hút (uống nước bằng ống hút)</li>
+        <li>Giác hút, bơm hút chân không</li>
+        <li>Đo độ cao bằng phong vũ biểu</li>
+        <li>Dự báo thời tiết</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- QUIZ -->
+  <section class="lab-panel" id="quiz">
+    <div class="quiz-header">
+      <h2>Hệ thống Quiz</h2>
+      <p style="color:var(--text-dim); font-size:12px; letter-spacing:1px;">25 câu hỏi tổng hợp — Chương III: Khối lượng riêng & Áp suất</p>
+    </div>
+    <div class="quiz-stats">
+      <div class="q-stat"><div class="q-num" id="q-correct">0</div><div class="q-lbl">Đúng</div></div>
+      <div class="q-stat"><div class="q-num" id="q-wrong">0</div><div class="q-lbl">Sai</div></div>
+      <div class="q-stat"><div class="q-num" id="q-total">25</div><div class="q-lbl">Tổng</div></div>
+      <div class="q-stat"><div class="q-num" id="q-percent">0%</div><div class="q-lbl">Hoàn thành</div></div>
+    </div>
+    <div style="text-align:center; margin-bottom:20px;">
+      <button class="btn-action btn-gray" onclick="resetQuiz()" style="width:auto; padding:10px 30px; display:inline-flex;">↺ LÀM LẠI</button>
+    </div>
+    <div class="quiz-list" id="quiz-list"></div>
+  </section>
+
+  <!-- ESSAY -->
+  <section class="lab-panel" id="essay">
+    <div class="quiz-header">
+      <h2>Câu hỏi tự luận</h2>
+      <p style="color:var(--text-dim); font-size:12px; letter-spacing:1px;">Nhấn "XEM LỜI GIẢI" để đối chiếu</p>
+    </div>
+    <div style="text-align:center; margin-bottom:20px;">
+      <button class="essay-btn" onclick="toggleAllEssays(true)" style="margin-right:8px;">👁 HIỆN TẤT CẢ</button>
+      <button class="essay-btn" onclick="toggleAllEssays(false)">◐ ẨN TẤT CẢ</button>
+    </div>
+    <div class="essay-list" id="essay-list"></div>
+  </section>
+
+  <!-- REPORT -->
+  <section class="lab-panel" id="report">
+    <div class="quiz-header">
+      <h2>Báo cáo tiến trình</h2>
+      <p style="color:var(--text-dim); font-size:12px; letter-spacing:1px;">Tổng kết quá trình học tập</p>
+    </div>
+    <div class="report-grid">
+      <div class="report-card">
+        <div class="rc-num" id="rep-exp">0/6</div>
+        <div class="rc-lbl">Thí nghiệm</div>
+      </div>
+      <div class="report-card">
+        <div class="rc-num" id="rep-quiz">0/25</div>
+        <div class="rc-lbl">Quiz đúng</div>
+      </div>
+      <div class="report-card">
+        <div class="rc-num" id="rep-pct">0%</div>
+        <div class="rc-lbl">Hoàn thành</div>
+      </div>
+    </div>
+    <div class="progress-list" id="progress-list"></div>
+  </section>
+
+</main>
+
+<footer>
+  <p>⚙ LAB VẬT LÝ KHTN 8 — Chương III: Khối lượng riêng & Áp suất</p>
+  <p class="f-teacher">GV thực hiện: Trần Phương Đông — THCS Tân An Hội</p>
+  <span class="f-hazard"></span>
+</footer>
+
+<script>
+// ===================== NAV =====================
+const PROGRESS = { labs: new Set(), quizCorrect: 0 };
+try {
+  const s = JSON.parse(localStorage.getItem('lab_khtn8_ch3') || '{}');
+  if (s.labs) PROGRESS.labs = new Set(s.labs);
+  if (s.quizCorrect) PROGRESS.quizCorrect = s.quizCorrect;
+} catch(e){}
+function saveProg() {
+  try { localStorage.setItem('lab_khtn8_ch3', JSON.stringify({ labs: [...PROGRESS.labs], quizCorrect: PROGRESS.quizCorrect })); } catch(e){}
+  updateProgBar();
+}
+function updateProgBar() {
+  const pct = Math.round((PROGRESS.labs.size / 6 * 50) + (PROGRESS.quizCorrect / 25 * 50));
+  document.getElementById('progress-pct').textContent = pct + '%';
+}
+
+function goTo(id, btn) {
+  document.querySelectorAll('.lab-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active'); else {
+    const t = document.querySelector(`[data-target="${id}"]`); if (t) t.classList.add('active');
+  }
+  window.scrollTo({top:0, behavior:'smooth'});
+  if (id.startsWith('lab')) { PROGRESS.labs.add(id); saveProg(); }
+  setTimeout(() => {
+    if (id === 'lab1') drawLab1();
+    else if (id === 'lab2') drawLab2();
+    else if (id === 'lab3') drawLab3();
+    else if (id === 'lab4') drawLab4();
+    else if (id === 'lab5') drawLab5();
+    else if (id === 'lab6') drawLab6();
+    else if (id === 'quiz') renderQuiz();
+    else if (id === 'essay') renderEssay();
+    else if (id === 'report') renderReport();
+  }, 50);
+}
+function goHome() { goTo('dashboard', document.querySelector('[data-target=dashboard]')); }
+
+// ===================== UTILS =====================
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+function clearCanvas(c) {
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#020509';
+  ctx.fillRect(0, 0, c.width, c.height);
+  // Grid
+  ctx.strokeStyle = 'rgba(0,212,255,0.05)';
+  ctx.lineWidth = 1;
+  for (let x = 0; x < c.width; x += 40) {
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, c.height); ctx.stroke();
+  }
+  for (let y = 0; y < c.height; y += 40) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(c.width, y); ctx.stroke();
+  }
+  return ctx;
+}
+function drawHUD(ctx, W, title, subtitle) {
+  ctx.fillStyle = 'rgba(0,212,255,0.1)';
+  ctx.fillRect(15, 15, W - 30, 60);
+  ctx.strokeStyle = '#00d4ff';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(15, 15, W - 30, 60);
+  // Corner accents
+  ctx.fillStyle = '#00d4ff';
+  ctx.fillRect(15, 15, 20, 3); ctx.fillRect(15, 15, 3, 20);
+  ctx.fillRect(W - 35, 15, 20, 3); ctx.fillRect(W - 18, 15, 3, 20);
+  ctx.fillRect(15, 72, 20, 3); ctx.fillRect(15, 55, 3, 20);
+  ctx.fillRect(W - 35, 72, 20, 3); ctx.fillRect(W - 18, 55, 3, 20);
+  
+  ctx.fillStyle = '#00d4ff';
+  ctx.font = 'bold 16px Consolas, monospace';
+  ctx.textAlign = 'left';
+  ctx.fillText(title, 30, 42);
+  ctx.fillStyle = 'rgba(232,234,246,0.7)';
+  ctx.font = '11px Consolas, monospace';
+  ctx.fillText(subtitle, 30, 62);
+}
+function drawCrosshair(ctx, x, y, size, color) {
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(x - size, y); ctx.lineTo(x + size, y);
+  ctx.moveTo(x, y - size); ctx.lineTo(x, y + size);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(x, y, size * 0.6, 0, Math.PI * 2);
+  ctx.stroke();
+}
+
+// ===================== LAB 1: DENSITY =====================
+const MATS = [
+  { name: 'Nhôm', D: 2700, color: '#c0c0c8', shine: '#e8e8f0' },
+  { name: 'Sắt', D: 7800, color: '#5a5a6a', shine: '#8a8a9a' },
+  { name: 'Đồng', D: 8900, color: '#b87333', shine: '#d89454' },
+  { name: 'Gỗ', D: 800, color: '#8b6914', shine: '#b8902e' },
+  { name: 'Đá', D: 2600, color: '#6a6a7a', shine: '#9a9aaa' },
+  { name: 'Nước đá', D: 900, color: '#a0d8f0', shine: '#d0f0ff' }
+];
+let lab1 = { mat: 0, v: 200, measured: false };
+
+function setMat(i) {
+  lab1.mat = i;
+  lab1.measured = false;
+  document.getElementById('l1-mat-name').textContent = MATS[i].name;
+  updateLab1();
+}
+function updateLab1() {
+  lab1.v = +document.getElementById('l1-v').value;
+  lab1.measured = false;
+  document.getElementById('l1-v-val').textContent = lab1.v + ' cm³';
+  document.getElementById('l1-v-out').textContent = lab1.v + ' cm³';
+  document.getElementById('l1-m').textContent = '—';
+  document.getElementById('l1-d').textContent = '—';
+  const std = MATS[lab1.mat].D / 1000;
+  document.getElementById('l1-d-standard').textContent = std.toFixed(2) + ' g/cm³';
+  document.getElementById('l1-status').className = 'status-banner info';
+  document.getElementById('l1-status').textContent = '⚙ Nhấn "ĐO TỰ ĐỘNG" để cân khối lượng';
+  drawLab1();
+}
+function autoMeasure1() {
+  lab1.measured = true;
+  const m = (MATS[lab1.mat].D / 1000) * lab1.v;
+  const d = m / lab1.v;
+  document.getElementById('l1-m').textContent = m.toFixed(1) + ' g';
+  document.getElementById('l1-d').textContent = d.toFixed(2) + ' g/cm³';
+  document.getElementById('l1-status').className = 'status-banner success';
+  document.getElementById('l1-status').textContent = `✓ Đo xong: D = m/V = ${m.toFixed(1)}/${lab1.v} = ${d.toFixed(2)} g/cm³`;
+  drawLab1();
+}
+function resetLab1() {
+  document.getElementById('l1-v').value = 200;
+  setMat(0);
+}
+
+function drawLab1() {
+  const c = document.getElementById('c1');
+  const ctx = clearCanvas(c);
+  const W = c.width, H = c.height;
+  const mat = MATS[lab1.mat];
+  
+  drawHUD(ctx, W, '⚖ LAB 01: ĐO KHỐI LƯỢNG RIÊNG', 'D = m / V');
+  
+  // Table
+  ctx.fillStyle = '#1a1f2a';
+  ctx.fillRect(0, H - 100, W, 100);
+  ctx.strokeStyle = 'rgba(0,212,255,0.3)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(0, H - 100); ctx.lineTo(W, H - 100); ctx.stroke();
+  
+  // LEFT: Balance
+  const balX = 80, balY = H - 260;
+  // Base
+  ctx.fillStyle = '#2a3a4a';
+  ctx.fillRect(balX, balY + 160, 220, 40);
+  ctx.strokeStyle = '#00d4ff';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(balX, balY + 160, 220, 40);
+  // Platform
+  ctx.fillStyle = '#3a4a5a';
+  ctx.fillRect(balX + 20, balY + 130, 180, 25);
+  ctx.strokeStyle = '#00d4ff';
+  ctx.strokeRect(balX + 20, balY + 130, 180, 25);
+  // Digital display
+  ctx.fillStyle = '#001018';
+  ctx.fillRect(balX + 40, balY + 170, 140, 25);
+  ctx.strokeStyle = '#00ff88';
+  ctx.strokeRect(balX + 40, balY + 170, 140, 25);
+  ctx.fillStyle = '#00ff88';
+  ctx.font = 'bold 16px Consolas';
+  ctx.textAlign = 'center';
+  const m = lab1.measured ? ((MATS[lab1.mat].D / 1000) * lab1.v).toFixed(1) : '0.0';
+  ctx.fillText(m + ' g', balX + 110, balY + 188);
+  
+  // Label
+  ctx.fillStyle = '#00d4ff';
+  ctx.font = '11px Consolas';
+  ctx.fillText('CÂN ĐIỆN TỬ', balX + 110, balY + 220);
+  
+  // Material block on balance
+  const blockW = 80 + (lab1.v / 500) * 60;
+  const blockH = 50 + (lab1.v / 500) * 30;
+  const bx = balX + 110 - blockW / 2;
+  const by = balY + 130 - blockH;
+  
+  const grad = ctx.createLinearGradient(bx, by, bx, by + blockH);
+  grad.addColorStop(0, mat.shine);
+  grad.addColorStop(0.5, mat.color);
+  grad.addColorStop(1, mat.color);
+  ctx.fillStyle = grad;
+  ctx.fillRect(bx, by, blockW, blockH);
+  ctx.strokeStyle = '#000';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(bx, by, blockW, blockH);
+  // Shine
+  ctx.fillStyle = 'rgba(255,255,255,0.3)';
+  ctx.fillRect(bx + 5, by + 5, blockW * 0.3, 4);
+  
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 12px Consolas';
+  ctx.textAlign = 'center';
+  ctx.fillText(mat.name, bx + blockW / 2, by - 8);
+  
+  // RIGHT: Graduated cylinder
+  const cyX = 420, cyY = H - 300;
+  const cyW = 130, cyH = 260;
+  
+  // Cylinder glass
+  ctx.fillStyle = 'rgba(200, 230, 255, 0.1)';
+  ctx.fillRect(cyX, cyY, cyW, cyH);
+  ctx.strokeStyle = '#00d4ff';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(cyX, cyY, cyW, cyH);
+  // Rim
+  ctx.fillStyle = '#00d4ff';
+  ctx.fillRect(cyX - 8, cyY - 8, cyW + 16, 10);
+  
+  // Water in cylinder
+  const waterLevel = cyH - 60 - (lab1.v / 500) * 120;
+  const waterGrad = ctx.createLinearGradient(0, cyY + waterLevel, 0, cyY + cyH);
+  waterGrad.addColorStop(0, 'rgba(0,150,220,0.5)');
+  waterGrad.addColorStop(1, 'rgba(0,100,180,0.8)');
+  ctx.fillStyle = waterGrad;
+  ctx.fillRect(cyX + 3, cyY + waterLevel, cyW - 6, cyH - waterLevel - 3);
+  
+  // Block in water
+  const bW2 = 40, bH2 = 30;
+  const bx2 = cyX + cyW / 2 - bW2 / 2;
+  const by2 = cyY + cyH - 20 - bH2;
+  const grad2 = ctx.createLinearGradient(bx2, by2, bx2, by2 + bH2);
+  grad2.addColorStop(0, mat.shine);
+  grad2.addColorStop(1, mat.color);
+  ctx.fillStyle = grad2;
+  ctx.globalAlpha = 0.85;
+  ctx.fillRect(bx2, by2, bW2, bH2);
+  ctx.globalAlpha = 1;
+  ctx.strokeStyle = '#000';
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(bx2, by2, bW2, bH2);
+  
+  // Measurement lines
+  ctx.strokeStyle = 'rgba(0,212,255,0.4)';
+  ctx.fillStyle = 'rgba(0,212,255,0.7)';
+  ctx.lineWidth = 1;
+  ctx.font = '9px Consolas';
+  ctx.textAlign = 'left';
+  for (let i = 0; i <= 5; i++) {
+    const y = cyY + cyH - (cyH / 5) * i;
+    ctx.beginPath();
+    ctx.moveTo(cyX + cyW, y); ctx.lineTo(cyX + cyW + 15, y);
+    ctx.stroke();
+    ctx.fillText((i * 100) + '', cyX + cyW + 18, y + 3);
+  }
+  // Water level line
+  ctx.strokeStyle = '#ffb800';
+  ctx.lineWidth = 2;
+  ctx.setLineDash([5, 5]);
+  ctx.beginPath();
+  ctx.moveTo(cyX - 20, cyY + waterLevel);
+  ctx.lineTo(cyX + cyW, cyY + waterLevel);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = '#ffb800';
+  ctx.font = 'bold 12px Consolas';
+  ctx.textAlign = 'left';
+  ctx.fillText('V = ' + lab1.v + ' cm³', cyX - 70, cyY + waterLevel - 5);
+  
+  ctx.fillStyle = '#00d4ff';
+  ctx.font = '11px Consolas';
+  ctx.textAlign = 'center';
+  ctx.fillText('BÌNH CHIA ĐỘ', cyX + cyW / 2, cyY - 20);
+  
+  // Bottom HUD
+  ctx.fillStyle = 'rgba(0,255,136,0.1)';
+  ctx.fillRect(W - 320, H - 90, 300, 70);
+  ctx.strokeStyle = '#00ff88';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(W - 320, H - 90, 300, 70);
+  ctx.fillStyle = '#00ff88';
+  ctx.font = 'bold 13px Consolas';
+  ctx.textAlign = 'left';
+  ctx.fillText('► D = m/V', W - 305, H - 65);
+  if (lab1.measured) {
+    const d = (MATS[lab1.mat].D / 1000);
+    ctx.font = 'bold 18px Consolas';
+    ctx.fillText('= ' + d.toFixed(2) + ' g/cm³', W - 305, H - 40);
+    ctx.fillStyle = 'rgba(0,255,136,0.7)';
+    ctx.font = '11px Consolas';
+    ctx.fillText('(' + (d * 1000).toFixed(0) + ' kg/m³)', W - 305, H - 25);
+  } else {
+    ctx.fillStyle = 'rgba(0,255,136,0.5)';
+    ctx.font = '14px Consolas';
+    ctx.fillText('Chưa đo', W - 305, H - 40);
+  }
+}
+
+// ===================== LAB 2: SOLID PRESSURE =====================
+let lab2 = { F: 200, S: 5, dropped: false, currentDepth: 0, targetDepth: 0 };
+
+function updateLab2() {
+  lab2.F = +document.getElementById('l2-f').value;
+  lab2.S = +document.getElementById('l2-s').value;
+  const p = lab2.F / (lab2.S * 0.01);
+  document.getElementById('l2-f-val').textContent = lab2.F + ' N';
+  document.getElementById('l2-s-val').textContent = (lab2.S * 0.01).toFixed(2) + ' m²';
+  document.getElementById('l2-f-out').textContent = lab2.F + ' N';
+  document.getElementById('l2-s-out').textContent = (lab2.S * 0.01).toFixed(2) + ' m²';
+  document.getElementById('l2-p-out').textContent = p.toFixed(0) + ' Pa';
+  document.getElementById('l2-status').className = 'status-banner info';
+  document.getElementById('l2-status').textContent = `⚙ Áp suất p = F/S = ${lab2.F}/${(lab2.S*0.01).toFixed(2)} = ${p.toFixed(0)} Pa`;
+  if (lab2.dropped) {
+    lab2.targetDepth = Math.min(80, p / 300);
+    animateLab2();
+  } else drawLab2();
+}
+function dropLab2() {
+  lab2.dropped = true;
+  const p = lab2.F / (lab2.S * 0.01);
+  lab2.targetDepth = Math.min(80, p / 300);
+  document.getElementById('l2-depth').textContent = (lab2.targetDepth / 80 * 20).toFixed(1) + ' cm';
+  if (lab2.targetDepth > 50) {
+    document.getElementById('l2-status').className = 'status-banner danger';
+    document.getElementById('l2-status').textContent = `⚠ Áp suất rất lớn! Vật lún sâu ${(lab2.targetDepth/80*20).toFixed(1)} cm`;
+  } else if (lab2.targetDepth > 25) {
+    document.getElementById('l2-status').className = 'status-banner warn';
+    document.getElementById('l2-status').textContent = `⚡ Áp suất khá lớn, vật lún vừa`;
+  } else {
+    document.getElementById('l2-status').className = 'status-banner success';
+    document.getElementById('l2-status').textContent = `✓ Áp suất nhỏ, vật lún ít`;
+  }
+  animateLab2();
+}
+function animateLab2() {
+  if (Math.abs(lab2.currentDepth - lab2.targetDepth) < 0.5) {
+    lab2.currentDepth = lab2.targetDepth;
+    drawLab2();
+    return;
+  }
+  lab2.currentDepth += (lab2.targetDepth - lab2.currentDepth) * 0.15;
+  drawLab2();
+  requestAnimationFrame(animateLab2);
+}
+function resetLab2() {
+  document.getElementById('l2-f').value = 200;
+  document.getElementById('l2-s').value = 5;
+  lab2 = { F: 200, S: 5, dropped: false, currentDepth: 0, targetDepth: 0 };
+  document.getElementById('l2-depth').textContent = '—';
+  document.getElementById('l2-status').className = 'status-banner info';
+  document.getElementById('l2-status').textContent = '⚙ Nhấn "THẢ VẬT" để xem vật lún vào cát';
+  updateLab2();
+}
+
+function drawLab2() {
+  const c = document.getElementById('c2');
+  const ctx = clearCanvas(c);
+  const W = c.width, H = c.height;
+  drawHUD(ctx, W, '🔨 LAB 02: ÁP SUẤT CHẤT RẮN', 'p = F / S');
+  
+  // Sand surface
+  const sandY = H - 180;
+  const sandGrad = ctx.createLinearGradient(0, sandY, 0, H);
+  sandGrad.addColorStop(0, '#c8a870');
+  sandGrad.addColorStop(1, '#8a6a40');
+  ctx.fillStyle = sandGrad;
+  ctx.fillRect(0, sandY, W, H - sandY);
+  // Sand texture
+  ctx.fillStyle = 'rgba(0,0,0,0.15)';
+  for (let i = 0; i < 100; i++) {
+    ctx.fillRect(Math.random() * W, sandY + Math.random() * (H - sandY), 2, 2);
+  }
+  // Sand top line
+  ctx.strokeStyle = '#a88850';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(0, sandY); ctx.lineTo(W, sandY);
+  ctx.stroke();
+  
+  // Block dimensions
+  const blockW = 100 + (lab2.S * 8); // 108 - 260
+  const blockH = 100;
+  const blockX = W / 2 - blockW / 2;
+  const blockY = sandY - blockH + lab2.currentDepth;
+  
+  // Block shadow in sand
+  if (lab2.dropped) {
+    ctx.fillStyle = 'rgba(0,0,0,0.3)';
+    ctx.beginPath();
+    ctx.ellipse(W / 2, sandY + 5, blockW / 2 + 20, lab2.currentDepth * 0.4 + 8, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  
+  // Steel block
+  const bg = ctx.createLinearGradient(blockX, blockY, blockX, blockY + blockH);
+  bg.addColorStop(0, '#7a8a9a');
+  bg.addColorStop(0.3, '#5a6a7a');
+  bg.addColorStop(1, '#3a4a5a');
+  ctx.fillStyle = bg;
+  ctx.fillRect(blockX, blockY, blockW, blockH);
+  ctx.strokeStyle = '#00d4ff';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(blockX, blockY, blockW, blockH);
+  
+  // Metallic shine
+  ctx.fillStyle = 'rgba(255,255,255,0.2)';
+  ctx.fillRect(blockX + 5, blockY + 5, blockW * 0.4, 6);
+  ctx.fillRect(blockX + 5, blockY + 5, 6, blockH * 0.5);
+  
+  // Weight label
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 18px Consolas';
+  ctx.textAlign = 'center';
+  ctx.fillText('F=' + lab2.F + 'N', W / 2, blockY + blockH / 2 + 6);
+  
+  // Force arrows (down)
+  ctx.strokeStyle = '#ff6b35';
+  ctx.fillStyle = '#ff6b35';
+  ctx.lineWidth = 3;
+  for (let i = 0; i < 3; i++) {
+    const ax = blockX + blockW / 4 + i * blockW / 4;
+    const ay = blockY - 20;
+    ctx.beginPath();
+    ctx.moveTo(ax, ay);
+    ctx.lineTo(ax, ay + 60);
+    ctx.stroke();
+    // Arrow head
+    ctx.beginPath();
+    ctx.moveTo(ax, ay + 60);
+    ctx.lineTo(ax - 6, ay + 48);
+    ctx.lineTo(ax + 6, ay + 48);
+    ctx.closePath();
+    ctx.fill();
+  }
+  
+  // S dimension arrows (under block)
+  ctx.strokeStyle = '#00d4ff';
+  ctx.fillStyle = '#00d4ff';
+  ctx.lineWidth = 2;
+  const sy = sandY + 30;
+  ctx.beginPath();
+  ctx.moveTo(blockX, sy); ctx.lineTo(blockX + blockW, sy);
+  ctx.moveTo(blockX, sy - 5); ctx.lineTo(blockX, sy + 5);
+  ctx.moveTo(blockX + blockW, sy - 5); ctx.lineTo(blockX + blockW, sy + 5);
+  ctx.stroke();
+  ctx.font = 'bold 13px Consolas';
+  ctx.fillText('S = ' + (lab2.S * 0.01).toFixed(2) + ' m²', W / 2, sy + 20);
+  
+  // Formula display
+  ctx.fillStyle = 'rgba(0,212,255,0.15)';
+  ctx.fillRect(W - 340, H - 100, 320, 80);
+  ctx.strokeStyle = '#00d4ff';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(W - 340, H - 100, 320, 80);
+  const p = lab2.F / (lab2.S * 0.01);
+  ctx.fillStyle = '#00d4ff';
+  ctx.font = 'bold 14px Consolas';
+  ctx.textAlign = 'left';
+  ctx.fillText('► p = F/S', W - 325, H - 75);
+  ctx.font = 'bold 20px Consolas';
+  ctx.fillStyle = p > 15000 ? '#ff0844' : p > 7000 ? '#ff6b35' : '#00ff88';
+  ctx.fillText('p = ' + p.toFixed(0) + ' Pa', W - 325, H - 45);
+}
+
+// ===================== LAB 3: LIQUID PRESSURE =====================
+const LIQS = [
+  { name: 'Dầu', d: 8000, color: '#8a7040' },
+  { name: 'Nước', d: 10000, color: '#4a90e2' },
+  { name: 'Thủy ngân', d: 136000, color: '#a8a8b8' }
+];
+let lab3 = { liq: 1, h: 50, pouring: false, jets: [] };
+
+function setLiq(i) {
+  lab3.liq = i;
+  document.getElementById('l3-liq-name').textContent = LIQS[i].name;
+  updateLab3();
+}
+function updateLab3() {
+  lab3.h = +document.getElementById('l3-h').value;
+  const liq = LIQS[lab3.liq];
+  const p = liq.d * (lab3.h / 100);
+  document.getElementById('l3-h-val').textContent = lab3.h + ' cm';
+  document.getElementById('l3-d').textContent = liq.d + ' N/m³';
+  document.getElementById('l3-h-out').textContent = (lab3.h / 100).toFixed(2) + ' m';
+  document.getElementById('l3-p').textContent = p.toFixed(0) + ' Pa';
+  const speed = Math.sqrt(2 * 9.8 * lab3.h / 100);
+  document.getElementById('l3-speed').textContent = speed.toFixed(2) + ' m/s';
+  document.getElementById('l3-status').className = 'status-banner info';
+  document.getElementById('l3-status').textContent = `⚙ p = d·h = ${liq.d} × ${(lab3.h/100).toFixed(2)} = ${p.toFixed(0)} Pa`;
+  drawLab3();
+}
+function togglePour() {
+  lab3.pouring = !lab3.pouring;
+  if (lab3.pouring) {
+    lab3.jets = [];
+    for (let i = 0; i < 3; i++) {
+      lab3.jets.push({ t: 0, holeY: 0 });
+    }
+    animateLab3();
+  }
+  drawLab3();
+}
+function resetLab3() {
+  lab3.pouring = false;
+  document.getElementById('l3-h').value = 50;
+  setLiq(1);
+}
+function animateLab3() {
+  if (!lab3.pouring) return;
+  lab3.jets.forEach(j => j.t += 0.05);
+  drawLab3();
+  requestAnimationFrame(animateLab3);
+}
+
+function drawLab3() {
+  const c = document.getElementById('c3');
+  const ctx = clearCanvas(c);
+  const W = c.width, H = c.height;
+  const liq = LIQS[lab3.liq];
+  drawHUD(ctx, W, '💧 LAB 03: ÁP SUẤT CHẤT LỎNG', 'p = d · h');
+  
+  // Tank
+  const tankX = 100, tankY = 100, tankW = 500, tankH = 320;
+  
+  // Liquid body
+  const liqGrad = ctx.createLinearGradient(0, tankY, 0, tankY + tankH);
+  liqGrad.addColorStop(0, liq.color + '99');
+  liqGrad.addColorStop(1, liq.color + 'ee');
+  ctx.fillStyle = liqGrad;
+  ctx.fillRect(tankX, tankY, tankW, tankH);
+  
+  // Liquid surface wave
+  ctx.strokeStyle = 'rgba(255,255,255,0.7)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  const time = Date.now() * 0.002;
+  for (let x = tankX; x < tankX + tankW; x += 5) {
+    const y = tankY + Math.sin(x * 0.03 + time) * 3;
+    if (x === tankX) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+  
+  // Tank outline
+  ctx.strokeStyle = '#00d4ff';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(tankX, tankY, tankW, tankH);
+  
+  // Depth marks + holes on the right side
+  const holes = [0.3, 0.5, 0.7, 0.9];
+  holes.forEach((h, i) => {
+    const holeY = tankY + tankH * h;
+    const depth = (h * tankH) / tankH;
+    const depthCm = h * 100;
+    
+    // Hole marker
+    ctx.fillStyle = '#00d4ff';
+    ctx.fillRect(tankX + tankW - 5, holeY - 3, 10, 6);
+    ctx.strokeStyle = '#00d4ff';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(tankX + tankW - 5, holeY - 3, 10, 6);
+    
+    // Depth label
+    ctx.fillStyle = '#00d4ff';
+    ctx.font = 'bold 11px Consolas';
+    ctx.textAlign = 'right';
+    ctx.fillText('h=' + depthCm.toFixed(0) + 'cm', tankX + tankW + 55, holeY + 4);
+    
+    // Water jet
+    if (lab3.pouring) {
+      const speed = Math.sqrt(depthCm) * 1.5;
+      const jetLength = 30 + depthCm * 1.5;
+      const startX = tankX + tankW + 5;
+      const startY = holeY;
+      const jetGrad = ctx.createLinearGradient(startX, startY, startX + jetLength, startY + jetLength * 0.7);
+      jetGrad.addColorStop(0, liq.color + 'ff');
+      jetGrad.addColorStop(1, liq.color + '40');
+      ctx.strokeStyle = jetGrad;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(startX, startY);
+      ctx.quadraticCurveTo(
+        startX + jetLength * 0.5,
+        startY - jetLength * 0.1,
+        startX + jetLength,
+        startY + jetLength * 0.7
+      );
+      ctx.stroke();
+      // Droplets
+      for (let k = 0; k < 5; k++) {
+        const t = (Date.now() * 0.003 + k * 0.2 + i * 0.15) % 1;
+        const px = startX + jetLength * t;
+        const py = startY - jetLength * 0.1 * t + jetLength * 0.7 * t * t;
+        ctx.fillStyle = liq.color;
+        ctx.beginPath();
+        ctx.arc(px, py, 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  });
+  
+  // Depth indicator (dashed line at h from surface)
+  const hPix = (lab3.h / 100) * tankH;
+  const depthLineY = tankY + hPix;
+  ctx.strokeStyle = '#ffb800';
+  ctx.lineWidth = 2;
+  ctx.setLineDash([8, 6]);
+  ctx.beginPath();
+  ctx.moveTo(tankX, depthLineY);
+  ctx.lineTo(tankX + tankW, depthLineY);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  // Marker
+  ctx.fillStyle = '#ffb800';
+  ctx.beginPath();
+  ctx.arc(tankX - 20, depthLineY, 8, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#ffb800';
+  ctx.font = 'bold 13px Consolas';
+  ctx.textAlign = 'center';
+  ctx.fillText('h=' + lab3.h + 'cm', tankX - 20, depthLineY - 18);
+  
+  // Formula display
+  const p = liq.d * (lab3.h / 100);
+  ctx.fillStyle = 'rgba(0,212,255,0.15)';
+  ctx.fillRect(W - 320, H - 100, 300, 80);
+  ctx.strokeStyle = '#00d4ff';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(W - 320, H - 100, 300, 80);
+  ctx.fillStyle = '#00d4ff';
+  ctx.font = 'bold 14px Consolas';
+  ctx.textAlign = 'left';
+  ctx.fillText('► ' + liq.name + ' (d=' + liq.d + ' N/m³)', W - 305, H - 75);
+  ctx.fillStyle = '#00ff88';
+  ctx.font = 'bold 18px Consolas';
+  ctx.fillText('p = ' + p.toFixed(0) + ' Pa', W - 305, H - 45);
+  
+  // Instruction
+  ctx.fillStyle = 'rgba(0,212,255,0.7)';
+  ctx.font = '11px Consolas';
+  ctx.textAlign = 'center';
+  ctx.fillText(lab3.pouring ? '🌊 ĐANG XẢ NƯỚC - Quan sát tia nước phun!' : 'Nhấn "BẬT/VẶN VÒI" để xem các tia nước', W / 2, H - 30);
+}
+
+// ===================== LAB 4: ARCHIMEDES =====================
+const LIQS4 = [
+  { name: 'Dầu', d: 8000 },
+  { name: 'Nước', d: 10000 },
+  { name: 'Muối', d: 10300 }
+];
+let lab4 = { v: 100, liq: 1, dipped: false, currentY: 0, targetY: 0 };
+
+function setLiq4(i) {
+  lab4.liq = i;
+  document.getElementById('l4-liq-name').textContent = LIQS4[i].name;
+  updateLab4();
+}
+function updateLab4() {
+  lab4.v = +document.getElementById('l4-v').value;
+  const liq = LIQS4[lab4.liq];
+  const V = lab4.v / 1000000;
+  const fa = liq.d * V;
+  document.getElementById('l4-v-val').textContent = lab4.v + ' cm³';
+  document.getElementById('l4-v-out').textContent = V.toFixed(6) + ' m³';
+  document.getElementById('l4-d').textContent = liq.d + ' N/m³';
+  document.getElementById('l4-fa').textContent = fa.toFixed(2) + ' N';
+  const fscale = lab4.dipped ? (10 * (lab4.v / 100) - fa).toFixed(2) + ' N' : '—';
+  document.getElementById('l4-fscale').textContent = fscale;
+  document.getElementById('l4-status').className = 'status-banner info';
+  document.getElementById('l4-status').textContent = `⚙ F_A = d·V = ${liq.d} × ${V.toFixed(6)} = ${fa.toFixed(2)} N`;
+  drawLab4();
+}
+function toggleDip() {
+  lab4.dipped = !lab4.dipped;
+  lab4.targetY = lab4.dipped ? 260 : 100;
+  animateLab4();
+  if (lab4.dipped) {
+    document.getElementById('l4-status').className = 'status-banner success';
+    const liq = LIQS4[lab4.liq];
+    const V = lab4.v / 1000000;
+    const fa = liq.d * V;
+    document.getElementById('l4-status').textContent = `✓ Vật chìm hoàn toàn! Lực đẩy F_A = ${fa.toFixed(2)} N`;
+    updateLab4();
+  }
+}
+function animateLab4() {
+  if (Math.abs(lab4.currentY - lab4.targetY) < 1) {
+    lab4.currentY = lab4.targetY;
+    drawLab4();
+    return;
+  }
+  lab4.currentY += (lab4.targetY - lab4.currentY) * 0.1;
+  drawLab4();
+  requestAnimationFrame(animateLab4);
+}
+function resetLab4() {
+  lab4 = { v: 100, liq: 1, dipped: false, currentY: 100, targetY: 100 };
+  document.getElementById('l4-v').value = 100;
+  setLiq4(1);
+  lab4.currentY = 100;
+}
+
+function drawLab4() {
+  const c = document.getElementById('c4');
+  const ctx = clearCanvas(c);
+  const W = c.width, H = c.height;
+  const liq = LIQS4[lab4.liq];
+  drawHUD(ctx, W, '🌊 LAB 04: LỰC ĐẨY ARCHIMEDES', 'F_A = d · V');
+  
+  // Stand
+  ctx.fillStyle = '#2a3a4a';
+  ctx.fillRect(50, 100, 30, 340);
+  ctx.fillRect(50, 100, 300, 20);
+  ctx.strokeStyle = '#00d4ff';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(50, 100, 30, 340);
+  ctx.strokeRect(50, 100, 300, 20);
+  
+  // Force sensor
+  ctx.fillStyle = '#3a4a5a';
+  ctx.fillRect(200, 130, 80, 60);
+  ctx.strokeStyle = '#00ff88';
+  ctx.strokeRect(200, 130, 80, 60);
+  ctx.fillStyle = '#00ff88';
+  ctx.font = 'bold 12px Consolas';
+  ctx.textAlign = 'center';
+  const reading = lab4.dipped ? (10 * (lab4.v / 100) - LIQS4[lab4.liq].d * (lab4.v / 1000000)).toFixed(1) : (10 * (lab4.v / 100)).toFixed(1);
+  ctx.fillText(reading + ' N', 240, 165);
+  ctx.fillStyle = '#00d4ff';
+  ctx.font = '10px Consolas';
+  ctx.fillText('FORCE SENSOR', 240, 200);
+  
+  // String
+  const stringY = 190;
+  const objY = lab4.currentY;
+  ctx.strokeStyle = '#b0bec5';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(240, stringY);
+  ctx.lineTo(240, objY);
+  ctx.stroke();
+  
+  // Beaker with liquid
+  const beakerX = 120, beakerY = 300, beakerW = 240, beakerH = 160;
+  const liquidGrad = ctx.createLinearGradient(0, beakerY, 0, beakerY + beakerH);
+  liquidGrad.addColorStop(0, liq.d === 8000 ? 'rgba(140,120,60,0.5)' : liq.d === 10000 ? 'rgba(70,150,230,0.5)' : 'rgba(100,180,220,0.5)');
+  liquidGrad.addColorStop(1, liq.d === 8000 ? 'rgba(140,120,60,0.8)' : liq.d === 10000 ? 'rgba(50,120,200,0.8)' : 'rgba(80,160,220,0.8)');
+  ctx.fillStyle = liquidGrad;
+  ctx.fillRect(beakerX, beakerY + 20, beakerW, beakerH - 20);
+  
+  // Liquid surface
+  ctx.strokeStyle = 'rgba(255,255,255,0.7)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  for (let x = beakerX; x < beakerX + beakerW; x += 5) {
+    const y = beakerY + 20 + Math.sin(x * 0.05 + Date.now() * 0.003) * 2;
+    if (x === beakerX) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+  
+  // Beaker outline
+  ctx.strokeStyle = '#00d4ff';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(beakerX, beakerY, beakerW, beakerH);
+  
+  // Object (based on volume)
+  const objSize = 20 + (lab4.v / 500) * 60;
+  const objX = 240 - objSize / 2;
+  const objY2 = lab4.currentY + 10;
+  
+  // Object
+  const objGrad = ctx.createLinearGradient(objX, objY2, objX, objY2 + objSize);
+  objGrad.addColorStop(0, '#d0d0d8');
+  objGrad.addColorStop(1, '#70707a');
+  ctx.fillStyle = objGrad;
+  ctx.fillRect(objX, objY2, objSize, objSize);
+  ctx.strokeStyle = '#fff';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(objX, objY2, objSize, objSize);
+  
+  // F_A arrow (upward when dipped)
+  if (lab4.dipped) {
+    ctx.strokeStyle = '#00ff88';
+    ctx.fillStyle = '#00ff88';
+    ctx.lineWidth = 3;
+    const arrX = objX - 30;
+    const arrY1 = objY2 + objSize / 2;
+    const arrY2 = objY2 - 20;
+    ctx.beginPath();
+    ctx.moveTo(arrX, arrY1);
+    ctx.lineTo(arrX, arrY2);
+    ctx.stroke();
+    // Arrow head
+    ctx.beginPath();
+    ctx.moveTo(arrX, arrY2);
+    ctx.lineTo(arrX - 6, arrY2 + 10);
+    ctx.lineTo(arrX + 6, arrY2 + 10);
+    ctx.closePath();
+    ctx.fill();
+    ctx.font = 'bold 12px Consolas';
+    ctx.textAlign = 'right';
+    ctx.fillText('F_A', arrX - 5, (arrY1 + arrY2) / 2);
+  }
+  
+  // Formula panel
+  ctx.fillStyle = 'rgba(0,212,255,0.15)';
+  ctx.fillRect(W - 320, H - 100, 300, 80);
+  ctx.strokeStyle = '#00d4ff';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(W - 320, H - 100, 300, 80);
+  ctx.fillStyle = '#00d4ff';
+  ctx.font = 'bold 14px Consolas';
+  ctx.textAlign = 'left';
+  ctx.fillText('► F_A = d·V', W - 305, H - 75);
+  const V = lab4.v / 1000000;
+  const fa = liq.d * V;
+  ctx.fillStyle = '#00ff88';
+  ctx.font = 'bold 16px Consolas';
+  ctx.fillText('F_A = ' + fa.toFixed(2) + ' N', W - 305, H - 45);
+  ctx.fillStyle = 'rgba(0,212,255,0.7)';
+  ctx.font = '11px Consolas';
+  ctx.fillText(liq.name + ' · V = ' + lab4.v + 'cm³', W - 305, H - 25);
+}
+
+// ===================== LAB 5: FLOATING =====================
+let lab5 = { dv: 600, dl: 1000, bobPhase: 0 };
+function updateLab5() {
+  lab5.dv = +document.getElementById('l5-dv').value;
+  lab5.dl = +document.getElementById('l5-dl').value;
+  document.getElementById('l5-dv-val').textContent = lab5.dv + ' kg/m³';
+  document.getElementById('l5-dl-val').textContent = lab5.dl + ' kg/m³';
+  document.getElementById('l5-dv-out').textContent = lab5.dv + ' kg/m³';
+  document.getElementById('l5-dl-out').textContent = lab5.dl + ' kg/m³';
+  const ratio = lab5.dv / lab5.dl;
+  document.getElementById('l5-ratio').textContent = ratio.toFixed(2);
+  let state, statusCls, statusText;
+  if (ratio < 0.98) {
+    state = 'NỔI';
+    document.getElementById('l5-submerged').textContent = (ratio * 100).toFixed(0) + '%';
+    statusCls = 'success';
+    statusText = `✓ D_vật < D_lỏng → Vật NỔI (${(ratio*100).toFixed(0)}% thể tích chìm)`;
+  } else if (ratio > 1.02) {
+    state = 'CHÌM';
+    document.getElementById('l5-submerged').textContent = '100%';
+    statusCls = 'danger';
+    statusText = `⚠ D_vật > D_lỏng → Vật CHÌM hoàn toàn`;
+  } else {
+    state = 'LƠ LỬNG';
+    document.getElementById('l5-submerged').textContent = '100%';
+    statusCls = 'warn';
+    statusText = `⚡ D_vật ≈ D_lỏng → Vật LƠ LỬNG trong lòng chất lỏng`;
+  }
+  document.getElementById('l5-state').textContent = state;
+  document.getElementById('l5-state').style.color = statusCls === 'success' ? '#00ff88' : statusCls === 'danger' ? '#ff0844' : '#ffb800';
+  document.getElementById('l5-status').className = 'status-banner ' + statusCls;
+  document.getElementById('l5-status').textContent = statusText;
+  drawLab5();
+}
+function resetLab5() {
+  document.getElementById('l5-dv').value = 600;
+  document.getElementById('l5-dl').value = 1000;
+  updateLab5();
+}
+function animateLab5() {
+  lab5.bobPhase += 0.03;
+  drawLab5();
+  requestAnimationFrame(animateLab5);
+}
+function drawLab5() {
+  const c = document.getElementById('c5');
+  const ctx = clearCanvas(c);
+  const W = c.width, H = c.height;
+  drawHUD(ctx, W, '🎈 LAB 05: SỰ NỔI', 'D_vật ? D_lỏng');
+  
+  // Tank
+  const tankX = 200, tankY = 100, tankW = 320, tankH = 340;
+  
+  // Liquid
+  const liqGrad = ctx.createLinearGradient(0, tankY, 0, tankY + tankH);
+  liqGrad.addColorStop(0, 'rgba(70,150,230,0.4)');
+  liqGrad.addColorStop(1, 'rgba(50,120,200,0.85)');
+  ctx.fillStyle = liqGrad;
+  ctx.fillRect(tankX, tankY, tankW, tankH);
+  
+  // Surface
+  ctx.strokeStyle = 'rgba(255,255,255,0.7)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  for (let x = tankX; x < tankX + tankW; x += 5) {
+    const y = tankY + Math.sin(x * 0.05 + Date.now() * 0.003) * 2;
+    if (x === tankX) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+  
+  // Tank outline
+  ctx.strokeStyle = '#00d4ff';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(tankX, tankY, tankW, tankH);
+  
+  // Object position
+  const ratio = lab5.dv / lab5.dl;
+  const objSize = 80;
+  const objX = tankX + tankW / 2 - objSize / 2;
+  let objY;
+  if (ratio < 0.98) {
+    // Floating
+    const submergedRatio = ratio;
+    const floatY = tankY + (tankH - objSize) * submergedRatio;
+    objY = floatY + Math.sin(lab5.bobPhase) * 4;
+  } else if (ratio > 1.02) {
+    // Sunk
+    objY = tankY + tankH - objSize - 10;
+  } else {
+    // Hovering
+    objY = tankY + tankH / 2 - objSize / 2 + Math.sin(lab5.bobPhase) * 3;
+  }
+  
+  // Draw object
+  const color = ratio < 0.98 ? '#00ff88' : ratio > 1.02 ? '#ff0844' : '#ffb800';
+  const objGrad = ctx.createRadialGradient(
+    objX + objSize / 2, objY + objSize / 2, 0,
+    objX + objSize / 2, objY + objSize / 2, objSize / 2
+  );
+  objGrad.addColorStop(0, color + 'ff');
+  objGrad.addColorStop(1, color + '80');
+  ctx.fillStyle = objGrad;
+  ctx.beginPath();
+  ctx.arc(objX + objSize / 2, objY + objSize / 2, objSize / 2, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#fff';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  
+  // Density label inside object
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 14px Consolas';
+  ctx.textAlign = 'center';
+  ctx.fillText(Math.round(lab5.dv), objX + objSize / 2, objY + objSize / 2 + 5);
+  
+  // Info panels (left)
+  ctx.fillStyle = 'rgba(0,212,255,0.15)';
+  ctx.fillRect(20, 200, 160, 180);
+  ctx.strokeStyle = '#00d4ff';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(20, 200, 160, 180);
+  ctx.fillStyle = '#00d4ff';
+  ctx.font = 'bold 12px Consolas';
+  ctx.textAlign = 'left';
+  ctx.fillText('► D_vật', 35, 225);
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 20px Consolas';
+  ctx.fillText(Math.round(lab5.dv), 35, 250);
+  ctx.font = '11px Consolas';
+  ctx.fillStyle = 'rgba(255,255,255,0.6)';
+  ctx.fillText('kg/m³', 35, 268);
+  
+  ctx.fillStyle = '#00d4ff';
+  ctx.font = 'bold 12px Consolas';
+  ctx.fillText('► D_lỏng', 35, 295);
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 20px Consolas';
+  ctx.fillText(Math.round(lab5.dl), 35, 320);
+  ctx.font = '11px Consolas';
+  ctx.fillStyle = 'rgba(255,255,255,0.6)';
+  ctx.fillText('kg/m³', 35, 338);
+  
+  // State display
+  const stateText = ratio < 0.98 ? 'NỔI' : ratio > 1.02 ? 'CHÌM' : 'LƠ LỬNG';
+  ctx.fillStyle = 'rgba(0,0,0,0.6)';
+  ctx.fillRect(W - 200, 200, 180, 80);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 3;
+  ctx.strokeRect(W - 200, 200, 180, 80);
+  ctx.fillStyle = color;
+  ctx.font = 'bold 24px Consolas';
+  ctx.textAlign = 'center';
+  ctx.fillText(stateText, W - 110, 245);
+  ctx.font = '11px Consolas';
+  ctx.fillStyle = 'rgba(255,255,255,0.7)';
+  ctx.fillText('D_v ' + (ratio < 0.98 ? '<' : ratio > 1.02 ? '>' : '=') + ' D_l', W - 110, 268);
+}
+setInterval(() => {
+  if (document.getElementById('lab5').classList.contains('active')) {
+    lab5.bobPhase += 0.03;
+    drawLab5();
+  }
+}, 30);
+
+// ===================== LAB 6: ATMOSPHERIC PRESSURE =====================
+let lab6 = { alt: 0 };
+function updateLab6() {
+  lab6.alt = +document.getElementById('l6-alt').value;
+  const pressure = 101325 * Math.pow(1 - 2.25577e-5 * lab6.alt, 5.25588);
+  const mmHg = pressure / 133.322;
+  const atm = pressure / 101325;
+  document.getElementById('l6-alt-val').textContent = lab6.alt + ' m';
+  document.getElementById('l6-h').textContent = (mmHg / 10).toFixed(0) + ' mm';
+  document.getElementById('l6-p').textContent = pressure.toFixed(0) + ' Pa';
+  document.getElementById('l6-mmhg').textContent = mmHg.toFixed(1) + ' mmHg';
+  document.getElementById('l6-atm').textContent = atm.toFixed(3) + ' atm';
+  document.getElementById('l6-status').className = 'status-banner ' + (lab6.alt > 1500 ? 'warn' : 'info');
+  document.getElementById('l6-status').textContent = `⚙ Ở độ cao ${lab6.alt}m: áp suất khí quyển = ${pressure.toFixed(0)} Pa (${atm.toFixed(2)} atm)`;
+  drawLab6();
+}
+function resetLab6() {
+  document.getElementById('l6-alt').value = 0;
+  updateLab6();
+}
+function drawLab6() {
+  const c = document.getElementById('c6');
+  const ctx = clearCanvas(c);
+  const W = c.width, H = c.height;
+  drawHUD(ctx, W, '🌡️ LAB 06: ÁP SUẤT KHÍ QUYỂN', '1 atm = 760 mmHg = 101325 Pa');
+  
+  const pressure = 101325 * Math.pow(1 - 2.25577e-5 * lab6.alt, 5.25588);
+  const mmHg = pressure / 133.322;
+  const hRatio = mmHg / 760; // relative height
+  
+  // Basin
+  const basinX = 100, basinY = 380, basinW = 400, basinH = 80;
+  ctx.fillStyle = 'rgba(168,168,184,0.7)';
+  ctx.fillRect(basinX, basinY, basinW, basinH);
+  ctx.strokeStyle = '#00d4ff';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(basinX, basinY, basinW, basinH);
+  // Mercury surface
+  ctx.fillStyle = 'rgba(200,200,215,0.9)';
+  ctx.fillRect(basinX + 2, basinY + 5, basinW - 4, 15);
+  
+  // Tube (inverted)
+  const tubeX = basinX + basinW / 2 - 25;
+  const tubeW = 50;
+  const tubeTopY = 60;
+  const tubeBottomY = basinY + 30;
+  const tubeH = tubeBottomY - tubeTopY;
+  
+  // Mercury column height
+  const mercuryTopY = tubeBottomY - (tubeH - 40) * hRatio;
+  
+  // Tube outline
+  ctx.fillStyle = 'rgba(255,255,255,0.1)';
+  ctx.fillRect(tubeX, tubeTopY, tubeW, tubeH);
+  ctx.strokeStyle = '#00d4ff';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(tubeX, tubeTopY, tubeW, tubeH);
+  
+  // Mercury in tube
+  ctx.fillStyle = 'rgba(200,200,215,0.95)';
+  ctx.fillRect(tubeX + 3, mercuryTopY, tubeW - 6, tubeBottomY - mercuryTopY);
+  
+  // Vacuum at top
+  ctx.fillStyle = 'rgba(0,0,0,0.5)';
+  ctx.fillRect(tubeX + 3, tubeTopY + 3, tubeW - 6, mercuryTopY - tubeTopY - 3);
+  ctx.fillStyle = 'rgba(0,212,255,0.5)';
+  ctx.font = 'bold 11px Consolas';
+  ctx.textAlign = 'center';
+  ctx.fillText('VACUUM', tubeX + tubeW / 2, (tubeTopY + mercuryTopY) / 2);
+  
+  // Height indicator
+  const hPix = tubeBottomY - mercuryTopY;
+  ctx.strokeStyle = '#ffb800';
+  ctx.fillStyle = '#ffb800';
+  ctx.lineWidth = 2;
+  // Dashed reference line
+  ctx.setLineDash([6, 6]);
+  ctx.beginPath();
+  ctx.moveTo(tubeX + tubeW, mercuryTopY);
+  ctx.lineTo(tubeX + tubeW + 120, mercuryTopY);
+  ctx.moveTo(tubeX + tubeW, tubeBottomY - 15);
+  ctx.lineTo(tubeX + tubeW + 120, tubeBottomY - 15);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  // Arrow
+  ctx.beginPath();
+  ctx.moveTo(tubeX + tubeW + 100, mercuryTopY);
+  ctx.lineTo(tubeX + tubeW + 100, tubeBottomY - 15);
+  ctx.stroke();
+  // Arrow heads
+  ctx.beginPath();
+  ctx.moveTo(tubeX + tubeW + 100, mercuryTopY);
+  ctx.lineTo(tubeX + tubeW + 95, mercuryTopY + 10);
+  ctx.lineTo(tubeX + tubeW + 105, mercuryTopY + 10);
+  ctx.closePath();
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(tubeX + tubeW + 100, tubeBottomY - 15);
+  ctx.lineTo(tubeX + tubeW + 95, tubeBottomY - 25);
+  ctx.lineTo(tubeX + tubeW + 105, tubeBottomY - 25);
+  ctx.closePath();
+  ctx.fill();
+  // Label
+  ctx.font = 'bold 14px Consolas';
+  ctx.fillText(mmHg.toFixed(0) + ' mmHg', tubeX + tubeW + 105, (mercuryTopY + tubeBottomY) / 2);
+  ctx.font = '11px Consolas';
+  ctx.fillText('(' + (mmHg / 10).toFixed(1) + ' cm)', tubeX + tubeW + 105, (mercuryTopY + tubeBottomY) / 2 + 18);
+  
+  // Fill marks
+  ctx.strokeStyle = 'rgba(0,212,255,0.3)';
+  ctx.fillStyle = 'rgba(0,212,255,0.6)';
+  ctx.font = '9px Consolas';
+  ctx.textAlign = 'left';
+  for (let i = 0; i <= 4; i++) {
+    const y = tubeTopY + (tubeH / 4) * i;
+    ctx.beginPath();
+    ctx.moveTo(tubeX + tubeW, y); ctx.lineTo(tubeX + tubeW + 15, y);
+    ctx.stroke();
+    ctx.fillText((760 - i * 190) + '', tubeX + tubeW + 18, y + 3);
+  }
+  
+  // Pressure info
+  ctx.fillStyle = 'rgba(0,255,136,0.15)';
+  ctx.fillRect(W - 340, H - 110, 320, 90);
+  ctx.strokeStyle = '#00ff88';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(W - 340, H - 110, 320, 90);
+  ctx.fillStyle = '#00ff88';
+  ctx.font = 'bold 12px Consolas';
+  ctx.textAlign = 'left';
+  ctx.fillText('► ÁP SUẤT KHÍ QUYỂN', W - 325, H - 90);
+  ctx.font = 'bold 18px Consolas';
+  ctx.fillText(pressure.toFixed(0) + ' Pa', W - 325, H - 65);
+  ctx.fillStyle = 'rgba(0,255,136,0.7)';
+  ctx.font = '12px Consolas';
+  ctx.fillText('= ' + mmHg.toFixed(0) + ' mmHg = ' + (pressure / 101325).toFixed(3) + ' atm', W - 325, H - 42);
+  
+  // Altitude indicator
+  ctx.fillStyle = 'rgba(255,184,0,0.15)';
+  ctx.fillRect(20, 100, 180, 100);
+  ctx.strokeStyle = '#ffb800';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(20, 100, 180, 100);
+  ctx.fillStyle = '#ffb800';
+  ctx.font = 'bold 12px Consolas';
+  ctx.textAlign = 'left';
+  ctx.fillText('► ĐỘ CAO', 35, 125);
+  ctx.font = 'bold 26px Consolas';
+  ctx.fillText(lab6.alt, 35, 160);
+  ctx.font = '11px Consolas';
+  ctx.fillStyle = 'rgba(255,184,0,0.7)';
+  ctx.fillText('mét (so với mực nước biển)', 35, 180);
+}
+
+// ===================== QUIZ =====================
+const quizData = [
+  { q: 'Công thức tính khối lượng riêng là:', opts: ['D = m × V', 'D = m / V', 'D = V / m', 'D = m + V'], ans: 1, exp: 'Khối lượng riêng D = m/V (khối lượng chia thể tích).' },
+  { q: 'Đơn vị chuẩn của khối lượng riêng là:', opts: ['kg/m³', 'g/cm²', 'N/m²', 'm³/kg'], ans: 0, exp: 'Trong hệ SI, khối lượng riêng có đơn vị kg/m³.' },
+  { q: '1 g/cm³ bằng:', opts: ['100 kg/m³', '1000 kg/m³', '10000 kg/m³', '0.1 kg/m³'], ans: 1, exp: '1 g/cm³ = 1000 kg/m³ (vì 1g = 0.001kg, 1cm³ = 0.000001m³).' },
+  { q: 'Khối lượng riêng của nước là:', opts: ['100 kg/m³', '1000 kg/m³', '10000 kg/m³', '13600 kg/m³'], ans: 1, exp: 'Nước có D = 1000 kg/m³ = 1 g/cm³.' },
+  { q: 'Khối lượng riêng của nhôm là 2700 kg/m³. Vật nhôm có V = 0,01 m³ sẽ có khối lượng:', opts: ['2.7 kg', '27 kg', '270 kg', '0.27 kg'], ans: 1, exp: 'm = D × V = 2700 × 0,01 = 27 kg.' },
+  { q: 'Công thức tính áp suất là:', opts: ['p = F × S', 'p = F / S', 'p = S / F', 'p = F + S'], ans: 1, exp: 'Áp suất p = F/S (áp lực chia diện tích bị ép).' },
+  { q: 'Đơn vị của áp suất là:', opts: ['N', 'm²', 'Pa (N/m²)', 'kg'], ans: 2, exp: 'Đơn vị áp suất là Pascal (Pa) = N/m².' },
+  { q: 'Khi diện tích bị ép tăng (F không đổi) thì áp suất:', opts: ['Tăng', 'Giảm', 'Không đổi', 'Tăng gấp đôi'], ans: 1, exp: 'p = F/S. S tăng → p giảm. Đây là lý do mũi đinh, lưỡi dao làm mỏng, nhọn.' },
+  { q: 'Áp lực F = 200 N, diện tích S = 0,05 m². Áp suất là:', opts: ['4 Pa', '40 Pa', '400 Pa', '4000 Pa'], ans: 3, exp: 'p = F/S = 200/0,05 = 4000 Pa.' },
+  { q: 'Áp suất chất lỏng được tính bằng công thức:', opts: ['p = d × h', 'p = d / h', 'p = h / d', 'p = d + h'], ans: 0, exp: 'Áp suất chất lỏng: p = d·h (d là trọng lượng riêng, h là độ sâu).' },
+  { q: 'Trọng lượng riêng của nước là:', opts: ['1000 N/m³', '10000 N/m³', '100000 N/m³', '100 N/m³'], ans: 1, exp: 'd = 10 × D = 10 × 1000 = 10000 N/m³.' },
+  { q: 'Càng xuống sâu, áp suất chất lỏng:', opts: ['Càng giảm', 'Không đổi', 'Càng tăng', 'Đổi hướng'], ans: 2, exp: 'p = d·h. Độ sâu h tăng → áp suất p tăng.' },
+  { q: 'Nước ở độ sâu 2m có áp suất là (d=10000 N/m³):', opts: ['2000 Pa', '20000 Pa', '200000 Pa', '200 Pa'], ans: 1, exp: 'p = d·h = 10000 × 2 = 20000 Pa.' },
+  { q: 'Lực đẩy Archimedes có chiều:', opts: ['Hướng xuống', 'Hướng lên', 'Ngang', 'Tùy trường hợp'], ans: 1, exp: 'Lực đẩy Archimedes luôn hướng thẳng đứng từ dưới lên.' },
+  { q: 'Công thức lực đẩy Archimedes là:', opts: ['F_A = d × V', 'F_A = d / V', 'F_A = m × V', 'F_A = D + V'], ans: 0, exp: 'F_A = d·V (d là trọng lượng riêng chất lỏng, V là thể tích phần chìm).' },
+  { q: 'Vật có F_A lớn hơn trọng lượng P sẽ:', opts: ['Chìm', 'Nổi lên', 'Lơ lửng', 'Đứng yên'], ans: 1, exp: 'Khi F_A > P (tức d_lỏng > d_vật) thì vật nổi lên.' },
+  { q: 'Vật có khối lượng riêng nhỏ hơn chất lỏng sẽ:', opts: ['Chìm', 'Nổi', 'Lơ lửng', 'Tan ra'], ans: 1, exp: 'D_vật < D_lỏng → vật nổi trên mặt chất lỏng.' },
+  { q: 'Tàu thép nặng hàng nghìn tấn vẫn nổi trên nước vì:', opts: ['Thép nhẹ hơn nước', 'Tàu rỗng, D trung bình < D nước', 'Tàu có động cơ', 'Nước đẩy tàu lên'], ans: 1, exp: 'Tàu rỗng nên khối lượng riêng trung bình của cả tàu nhỏ hơn nước → nổi.' },
+  { q: 'Vật có D_vật = D_lỏng sẽ:', opts: ['Chìm', 'Nổi', 'Lơ lửng', 'Bốc hơi'], ans: 2, exp: 'Khi D_vật = D_lỏng thì vật lơ lửng trong lòng chất lỏng (F_A = P).' },
+  { q: 'Áp suất khí quyển ở mực nước biển là:', opts: ['76 Pa', '760 Pa', '101325 Pa', '1000 Pa'], ans: 2, exp: 'Áp suất khí quyển tiêu chuẩn = 101325 Pa = 760 mmHg = 1 atm.' },
+  { q: 'Thí nghiệm Torricelli đo áp suất khí quyển bằng:', opts: ['Nước', 'Dầu', 'Thủy ngân', 'Cồn'], ans: 2, exp: 'Torricelli dùng cột thủy ngân cao 76cm để đo áp suất khí quyển.' },
+  { q: '1 atm bằng bao nhiêu mmHg?', opts: ['76 mmHg', '760 mmHg', '7600 mmHg', '0.76 mmHg'], ans: 1, exp: '1 atm = 760 mmHg = 101325 Pa.' },
+  { q: 'Khi lên cao, áp suất khí quyển:', opts: ['Tăng', 'Giảm', 'Không đổi', 'Đổi hướng'], ans: 1, exp: 'Càng lên cao không khí càng loãng → áp suất khí quyển càng giảm.' },
+  { q: 'Ống hút hoạt động được là nhờ:', opts: ['Lực hút của miệng', 'Áp suất khí quyển', 'Trọng lực', 'Lực đẩy Archimedes'], ans: 1, exp: 'Khi hút, áp suất trong ống giảm → áp suất khí quyển đẩy nước lên.' },
+  { q: 'Công thức tính trọng lượng riêng là:', opts: ['d = D × 10', 'd = D / 10', 'd = D + 10', 'd = 10 / D'], ans: 0, exp: 'd = 10 × D (trọng lượng riêng = 10 lần khối lượng riêng).' }
+];
+let quizState = { correct: 0, wrong: 0, answered: new Set() };
+function renderQuiz() {
+  const list = document.getElementById('quiz-list');
+  list.innerHTML = '';
+  quizState = { correct: 0, wrong: 0, answered: new Set() };
+  quizData.forEach((item, i) => {
+    const card = document.createElement('div');
+    card.className = 'q-card';
+    card.id = 'qc-' + i;
+    const letters = ['A', 'B', 'C', 'D'];
+    card.innerHTML = `
+      <div class="q-head"><div class="q-badge">${i + 1}</div></div>
+      <div class="q-text">${item.q}</div>
+      <div class="q-opts">
+        ${item.opts.map((o, j) => `<div class="q-opt" onclick="ansQuiz(${i}, ${j})"><span class="q-letter">${letters[j]}.</span><span>${o}</span></div>`).join('')}
+      </div>
+      <div class="q-explain" id="qe-${i}"><b>💡 Giải thích:</b> ${item.exp}</div>
+    `;
+    list.appendChild(card);
+  });
+  updateQuizUI();
+}
+function ansQuiz(qI, cI) {
+  if (quizState.answered.has(qI)) return;
+  quizState.answered.add(qI);
+  const card = document.getElementById('qc-' + qI);
+  const opts = card.querySelectorAll('.q-opt');
+  const item = quizData[qI];
+  opts.forEach(o => o.classList.add('disabled'));
+  opts[item.ans].classList.add('correct');
+  if (cI === item.ans) { quizState.correct++; card.classList.add('correct'); }
+  else { quizState.wrong++; opts[cI].classList.add('wrong'); card.classList.add('wrong'); }
+  document.getElementById('qe-' + qI).classList.add('show');
+  PROGRESS.quizCorrect = quizState.correct;
+  saveProg();
+  updateQuizUI();
+}
+function updateQuizUI() {
+  document.getElementById('q-correct').textContent = quizState.correct;
+  document.getElementById('q-wrong').textContent = quizState.wrong;
+  document.getElementById('q-percent').textContent = Math.round(quizState.answered.size / quizData.length * 100) + '%';
+}
+function resetQuiz() { renderQuiz(); }
+
+// ===================== ESSAY =====================
+const essayData = [
+  { q: 'Phát biểu định nghĩa khối lượng riêng. Viết công thức và đơn vị.',
+    a: `<p><b>Định nghĩa:</b> Khối lượng riêng của một chất là khối lượng của một đơn vị thể tích chất đó.</p>
+        <p><b>Công thức:</b></p><div class="fml">D = m / V</div>
+        <p><b>Trong đó:</b> D là khối lượng riêng (kg/m³ hoặc g/cm³), m là khối lượng (kg hoặc g), V là thể tích (m³ hoặc cm³).</p>
+        <p><b>Quy đổi:</b> 1 g/cm³ = 1000 kg/m³.</p>` },
+  { q: 'Nêu công thức tính áp suất chất rắn. Giải thích tại sao mũi đinh, lưỡi dao lại được làm mỏng, nhọn?',
+    a: `<p><b>Công thức:</b></p><div class="fml">p = F / S</div>
+        <p><b>Giải thích:</b> Với cùng một áp lực F, khi diện tích bị ép S càng nhỏ thì áp suất p càng lớn.</p>
+        <p>Mũi đinh, lưỡi dao được làm mỏng, nhọn để <b>giảm diện tích tiếp xúc S</b> → <b>tăng áp suất p</b> → dễ đóng vào gỗ hoặc cắt vật liệu.</p>
+        <p><b>Ví dụ:</b> Mũi kim tiêm rất nhọn, giúp xuyên qua da dễ dàng.</p>` },
+  { q: 'Viết công thức tính áp suất chất lỏng. Giải thích tại sao đập thủy điện lại được xây cao?',
+    a: `<p><b>Công thức:</b></p><div class="fml">p = d · h</div>
+        <p>Trong đó: d là trọng lượng riêng chất lỏng (N/m³), h là độ sâu (m).</p>
+        <p><b>Giải thích:</b> Đập thủy điện được xây cao để tạo ra cột nước có độ sâu h lớn → áp suất nước tại chân đập lớn → cung cấp năng lượng mạnh cho tuabin phát điện.</p>
+        <p><b>Lưu ý:</b> Đập phải có kết cấu vững chắc, thành đập dày hơn ở phía dưới để chịu được áp suất lớn.</p>` },
+  { q: 'Phát biểu định luật Archimedes. Viết công thức và cho ví dụ về ứng dụng.',
+    a: `<p><b>Định luật Archimedes:</b> Một vật nhúng chìm trong chất lỏng bị chất lỏng tác dụng một lực đẩy hướng thẳng đứng từ dưới lên, có độ lớn bằng trọng lượng của phần chất lỏng bị vật chiếm chỗ.</p>
+        <p><b>Công thức:</b></p><div class="fml">F_A = d · V</div>
+        <p>Trong đó: d là trọng lượng riêng chất lỏng (N/m³), V là thể tích phần vật chìm (m³).</p>
+        <p><b>Ứng dụng:</b> Sự nổi của tàu thủy, khinh khí cầu, phao bơi, cá nổi lặn nhờ bong bóng khí.</p>` },
+  { q: 'Nêu điều kiện để một vật nổi, lơ lửng hay chìm trong chất lỏng. Cho ví dụ thực tế.',
+    a: `<p><b>Điều kiện:</b></p>
+        <ul>
+          <li><b>D_vật < D_lỏng</b> → Vật NỔI (ví dụ: gỗ nổi trên nước)</li>
+          <li><b>D_vật = D_lỏng</b> → Vật LƠ LỬNG (ví dụ: cá lơ lửng trong nước nhờ điều chỉnh bong bóng khí)</li>
+          <li><b>D_vật > D_lỏng</b> → Vật CHÌM (ví dụ: sỏi chìm trong nước)</li>
+        </ul>
+        <p><b>Công thức:</b></p><div class="fml">D_v / D_l = V_chìm / V_vật</div>
+        <p>Khi vật nổi, tỉ lệ thể tích chìm bằng tỉ số khối lượng riêng.</p>` },
+  { q: 'Trình bày thí nghiệm Torricelli đo áp suất khí quyển. Kết quả và ý nghĩa?',
+    a: `<p><b>Thí nghiệm:</b> Đổ đầy thủy ngân vào ống nghiệm dài 1m, bịt kín đầu, đảo ngược vào chậu thủy ngân, mở nắp. Cột thủy ngân tụt xuống và dừng ở độ cao 76 cm tính từ mặt thủy ngân trong chậu.</p>
+        <p><b>Kết quả:</b> Áp suất khí quyển bằng áp suất cột thủy ngân cao 76 cm:</p>
+        <div class="fml">1 atm = 760 mmHg = 101 325 Pa</div>
+        <p><b>Ý nghĩa:</b></p>
+        <ul>
+          <li>Xác định được độ lớn áp suất khí quyển.</li>
+          <li>Cơ sở chế tạo phong vũ biểu đo độ cao, dự báo thời tiết.</li>
+          <li>Giải thích được nhiều hiện tượng: ống hút, giác hút, bơm hút...</li>
+        </ul>` }
+];
+function renderEssay() {
+  const list = document.getElementById('essay-list');
+  list.innerHTML = '';
+  essayData.forEach((item, i) => {
+    const card = document.createElement('div');
+    card.className = 'essay-card';
+    card.innerHTML = `
+      <div class="q-head"><div class="q-badge">${i + 1}</div></div>
+      <div class="q-text">${item.q}</div>
+      <button class="essay-btn" onclick="toggleEssay(${i})"><span id="eb-${i}">▸ XEM LỜI GIẢI</span></button>
+      <div class="essay-answer" id="ea-${i}">
+        <div class="ans-label">▸ LỜI GIẢI CHI TIẾT</div>
+        ${item.a}
+      </div>
+    `;
+    list.appendChild(card);
+  });
+}
+function toggleEssay(i) {
+  const box = document.getElementById('ea-' + i);
+  const btn = document.getElementById('eb-' + i);
+  box.classList.toggle('show');
+  btn.textContent = box.classList.contains('show') ? '▾ ẨN LỜI GIẢI' : '▸ XEM LỜI GIẢI';
+}
+function toggleAllEssays(show) {
+  essayData.forEach((_, i) => {
+    const box = document.getElementById('ea-' + i);
+    const btn = document.getElementById('eb-' + i);
+    if (box) {
+      if (show) { box.classList.add('show'); btn.textContent = '▾ ẨN LỜI GIẢI'; }
+      else { box.classList.remove('show'); btn.textContent = '▸ XEM LỜI GIẢI'; }
+    }
+  });
+}
+
+// ===================== REPORT =====================
+function renderReport() {
+  const labNames = ['Lab 1: KLR', 'Lab 2: Áp rắn', 'Lab 3: Áp lỏng', 'Lab 4: Archimedes', 'Lab 5: Sự nổi', 'Lab 6: Khí quyển'];
+  document.getElementById('rep-exp').textContent = PROGRESS.labs.size + '/6';
+  document.getElementById('rep-quiz').textContent = PROGRESS.quizCorrect + '/25';
+  const pct = Math.round(PROGRESS.labs.size / 6 * 50 + PROGRESS.quizCorrect / 25 * 50);
+  document.getElementById('rep-pct').textContent = pct + '%';
+  
+  const list = document.getElementById('progress-list');
+  list.innerHTML = '';
+  ['lab1', 'lab2', 'lab3', 'lab4', 'lab5', 'lab6'].forEach((id, i) => {
+    const done = PROGRESS.labs.has(id);
+    list.innerHTML += `
+      <div class="progress-item">
+        <span class="pi-dot ${done ? 'done' : ''}"></span>
+        <span class="pi-name">${labNames[i]}</span>
+        <span class="pi-status ${done ? 'done' : ''}">${done ? '✓ HOÀN THÀNH' : 'CHƯA LÀM'}</span>
+      </div>
+    `;
+  });
+  list.innerHTML += `
+    <div class="progress-item">
+      <span class="pi-dot ${PROGRESS.quizCorrect >= 20 ? 'done' : ''}"></span>
+      <span class="pi-name">Quiz (${PROGRESS.quizCorrect}/25 câu đúng)</span>
+      <span class="pi-status ${PROGRESS.quizCorrect >= 20 ? 'done' : ''}">${PROGRESS.quizCorrect >= 20 ? '✓ XUẤT SẮC' : PROGRESS.quizCorrect >= 12 ? '◐ KHÁ' : '○ CẦN CỐ GẮNG'}</span>
+    </div>
+  `;
+}
+
+// ===================== INIT =====================
+updateProgBar();
+setTimeout(() => drawLab1(), 200);
+
+// Continuously animate lab5
+setInterval(() => {
+  if (document.getElementById('lab5').classList.contains('active')) drawLab5();
+  if (document.getElementById('lab4').classList.contains('active') && lab4.currentY !== lab4.targetY) drawLab4();
+}, 50);
+
+// Initialize currentY for lab4
+lab4.currentY = 100;
+lab4.targetY = 100;
+</script>
+
+</body>
+</html>
